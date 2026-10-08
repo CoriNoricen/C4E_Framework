@@ -23,6 +23,13 @@ void UHealthComponent::BeginPlay()
 	
 }
 
+void UHealthComponent::ResetHealth_Implementation()
+{
+	currentHealth = maxHealth;
+	bIsDead = false;
+	bIsInvulnerable = false;
+}
+
 bool UHealthComponent::IsDead_Implementation()
 {
 	return bIsDead;

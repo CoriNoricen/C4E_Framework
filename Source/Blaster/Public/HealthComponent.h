@@ -39,4 +39,6 @@ public:
 	void CheckDeath(AController* instigator, AActor* causer);
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	bool IsDead();
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void ResetHealth();
 };
