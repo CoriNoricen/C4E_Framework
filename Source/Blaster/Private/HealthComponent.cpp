@@ -10,9 +10,7 @@
 // Sets default values for this component's properties
 UHealthComponent::UHealthComponent()
 {
-	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
-	// off to improve performance if you don't need them.
-	PrimaryComponentTick.bCanEverTick = true;
+
 }
 
 
@@ -21,6 +19,7 @@ void UHealthComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	GetOwner()->OnTakeAnyDamage.AddUniqueDynamic(this, &UHealthComponent::ApplyDamage);
 }
 
 void UHealthComponent::ResetHealth_Implementation()
@@ -28,6 +27,8 @@ void UHealthComponent::ResetHealth_Implementation()
 	currentHealth = maxHealth;
 	bIsDead = false;
 	bIsInvulnerable = false;
+	
+	OnHealthModified.Broadcast(false, currentHealth, 0.0f, 1.0f);
 }
 
 bool UHealthComponent::IsDead_Implementation()
@@ -41,17 +42,24 @@ void UHealthComponent::CheckDeath_Implementation(AController* instigator, AActor
 	{
 		bIsDead = true;
 	}
-	//todo event dispatcher call here
+	
+	if (bIsDead)
+	{
+		OnDeath.Broadcast(instigator, causer);
+	}
 }
 
 void UHealthComponent::ApplyDamage_Implementation(AActor* DamagedActor, float Damage, const class UDamageType* DamageType, 
 													class AController* InstigatedBy, AActor* DamageCauser)
 {
-	if (!(bIsDead || bIsInvulnerable))
-	{
-		float clampedHealth = UKismetMathLibrary::FClamp(currentHealth - Damage, 0.0f, maxHealth);
-		currentHealth = clampedHealth;
-	}
+	//UE_LOG(LogTemp, Warning, TEXT("applydamage called"));
+	if (bIsDead || bIsInvulnerable)
+		return;
+
+	//UE_LOG(LogTemp, Warning, TEXT("damage applied %f"), Damage);
+	currentHealth = UKismetMathLibrary::FClamp(currentHealth - Damage, 0.0f, maxHealth);
+	OnHealthModified.Broadcast(currentHealth > 0.0f, currentHealth, Damage, currentHealth / maxHealth);
+	CheckDeath(InstigatedBy, DamageCauser);
 }
 
 float UHealthComponent::GetCurrentHealth_Implementation()
