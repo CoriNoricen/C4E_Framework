@@ -23,5 +23,8 @@ class BLASTER_API IInteractable
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
-	void IInteract(APawn* InteractorPawn);
+	void IInteractPawn(APawn* InteractorPawn);
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
+	void IInteractBool(bool bIsPressed);
 };

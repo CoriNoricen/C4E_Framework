@@ -24,8 +24,16 @@ class BLASTER_API IInputable
 public:
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
 	void IMove(float inputValue);
+	
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
 	void ITurn(float inputValue);
+	
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
 	void IPrimaryAction(bool bPressed);
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
+	void ISecondaryAction(bool bPressed);
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
+	void IJump(bool bPressed);
 };
