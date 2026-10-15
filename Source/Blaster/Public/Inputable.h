@@ -36,4 +36,7 @@ public:
 	
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
 	void IJump(bool bPressed);
+		
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
+	void IUpdateRespawn(FVector newRespawn);
 };

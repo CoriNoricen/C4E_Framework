@@ -3,6 +3,8 @@
 
 #include "TankedGameModeBase.h"
 
+#include "Kismet/KismetSystemLibrary.h"
+
 void ATankedGameModeBase::BeginPlay()
 {
 	Super::BeginPlay();
@@ -21,6 +23,18 @@ void ATankedGameModeBase::BeginPlay()
 	CreateUIElementsForRules();
 }
 
+void ATankedGameModeBase::RegisterGameRules_Implementation()
+{
+	
+}
+
+void ATankedGameModeBase::OnEndTimerComplete_Implementation()
+{
+	GetWorld()->GetTimerManager().ClearTimer(EndGameTimerHandle);
+	
+	UKismetSystemLibrary::QuitGame(GetWorld(), nullptr, EQuitPreference::Quit, true);
+}
+
 void ATankedGameModeBase::CreateUIElementsForRules_Implementation()
 {
 	
@@ -36,12 +50,7 @@ bool ATankedGameModeBase::CheckRules_Implementation(int ruleID, bool successful)
 	return true;
 }
 
-void ATankedGameModeBase::RegisterGameRules_Implementation()
-{
-	
-}
-
 void ATankedGameModeBase::EndGame_Implementation()
 {
-	
+	GetWorld()->GetTimerManager().SetTimer(EndGameTimerHandle, this, &ATankedGameModeBase::OnEndTimerComplete, 0.2f, false);
 }

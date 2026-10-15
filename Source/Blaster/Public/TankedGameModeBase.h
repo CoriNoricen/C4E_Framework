@@ -19,6 +19,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<TObjectPtr<UBaseGameRule>> ActiveRules;
 	
+private:
+	FTimerHandle EndGameTimerHandle;
+	
 public:
 	virtual void BeginPlay() override;
 	
@@ -36,4 +39,8 @@ public:
 	
 	UFUNCTION(BlueprintNativeEvent)
 	void CreateUIElementsForRules();
+	
+public:
+	UFUNCTION(BlueprintNativeEvent)
+	void OnEndTimerComplete();
 };
