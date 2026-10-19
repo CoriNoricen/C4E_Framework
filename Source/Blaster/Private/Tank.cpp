@@ -3,68 +3,97 @@
 
 #include "Tank.h"
 
+#include "CascadeParticleSystemComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/ArrowComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Kismet/KismetMathLibrary.h"
 
 // Sets default values
 ATank::ATank()
 {
- 	_capsule = CreateDefaultSubobject<UCapsuleComponent>(TEXT("Capsule Component"));
- 	RootComponent = _capsule;
+	RootComponent->SetRelativeScale3D(FVector(2.0f, 2.0f, 2.0f));
 	
-	_arrow = CreateDefaultSubobject<UArrowComponent>(TEXT("Arrow Component"));
-	_arrow->SetupAttachment(_capsule);
+	RotTracks = CreateDefaultSubobject<UArrowComponent>(TEXT("RotTracks"));
+	RotTracks->SetupAttachment(RootComponent);
 	
-	_mesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Mesh"));
-	_mesh->SetupAttachment(_capsule);
+	Plane = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Plane"));
+	Plane->SetupAttachment(RotTracks);
+	Plane->SetRelativeLocation(FVector(40.0f, 0.0f, 0.0f));
+	Plane->SetRelativeRotation(FRotator(0.0f, 90.0f, 0.0f));
+	Plane->SetRelativeScale3D(FVector(0.25f, 0.25f, 0.25f));
 	
-	_rotTracks = CreateDefaultSubobject<UArrowComponent>(TEXT("RotTracks"));
-	_rotTracks->SetupAttachment(_capsule);
+	//spring arm
+	SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
+	SpringArm->SetupAttachment(RotTracks);
+	SpringArm->SetRelativeRotation(FRotator(-70.0f, 0.0f, 0.0f));
+	SpringArm->TargetArmLength = 750.0f;
+	SpringArm->bDoCollisionTest = true;
+	SpringArm->bEnableCameraLag = true;
 	
-	_plane = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Plane"));
-	_plane->SetupAttachment(_rotTracks);
+	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	Camera->SetupAttachment(SpringArm);
 	
-	_track01 = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Track01"));
-	_track01->SetupAttachment(_rotTracks);
+	Track01 = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Track01"));
+	Track01->SetupAttachment(RotTracks);
+	Track01->SetRelativeLocation(FVector(0.0f, 10.0f, -20.0f));
 	
-	_track02 = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Track02"));
-	_track02->SetupAttachment(_rotTracks);
+	Treads = CreateDefaultSubobject<UCascadeParticleSystemComponent>(TEXT("Treads"));
+	Treads->SetupAttachment(Track01);
+	Treads->SetComponentTickEnabled(false);
 	
-	_springArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
-	_springArm->SetupAttachment(_capsule);
+	Track02 = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Track02"));
+	Track02->SetupAttachment(RotTracks);
+	Track02->SetRelativeLocation(FVector(0.0f, -10.0f, -20.0f));
 	
-	_camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
-	_camera->SetupAttachment(_springArm);
+	Treads1 = CreateDefaultSubobject<UCascadeParticleSystemComponent>(TEXT("Treads1"));
+	Treads1->SetupAttachment(Track02);
+	Treads1->SetComponentTickEnabled(false);
 	
-	_tCore01 = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TCore01"));
-	_tCore01->SetupAttachment(_capsule);
+	TCore01 = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TCore01"));
+	TCore01->SetupAttachment(RootComponent);
 	
-	_tGun01 = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TGun01"));
-	_tGun01->SetupAttachment(_tCore01);
+	TGun01 = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TGun01"));
+	TGun01->SetupAttachment(TCore01);
+	TGun01->SetRelativeLocation(FVector(0.0f, 15.0f, 0.0f));
 	
-	_w1 = CreateDefaultSubobject<UArrowComponent>(TEXT("W1"));
-	_w1->SetupAttachment(_tGun01);
+	W1 = CreateDefaultSubobject<UArrowComponent>(TEXT("W1"));
+	W1->SetupAttachment(TGun01);
+	W1->SetRelativeLocation(FVector(34.0f, 0.0f, 5.5f));
+	W1->ArrowColor = FColor(255.0f, 255.0f, 0.0f);
+	W1->ArrowLength = 0.5f;
 	
-	_w2 = CreateDefaultSubobject<UArrowComponent>(TEXT("W2"));
-	_w2->SetupAttachment(_tGun01);
+	W2 = CreateDefaultSubobject<UArrowComponent>(TEXT("W2"));
+	W2->SetupAttachment(TGun01);
+	W2->SetRelativeLocation(FVector(34.0f, 0.0f, -5.5f));
+	W2->ArrowColor = FColor(255.0f, 255.0f, 0.0f);
+	W2->ArrowLength = 0.5f;
 	
-	_tGun02 = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TGun02"));
-	_tGun02->SetupAttachment(_tCore01);
+	TGun02 = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TGun02"));
+	TGun02->SetupAttachment(TCore01);
+	TGun02->SetRelativeLocation(FVector(0.0f, -15.0f, 0.0f));
 	
-	_w3 = CreateDefaultSubobject<UArrowComponent>(TEXT("W3"));
-	_w3->SetupAttachment(_tGun02);
+	W3 = CreateDefaultSubobject<UArrowComponent>(TEXT("W3"));
+	W3->SetupAttachment(TGun02);
+	W3->SetRelativeLocation(FVector(34.0f, 0.0f, 5.5f));
+	W3->ArrowColor = FColor(255.0f, 255.0f, 0.0f);
+	W3->ArrowLength = 0.5f;
 	
-	_w4 = CreateDefaultSubobject<UArrowComponent>(TEXT("W4"));
-	_w4->SetupAttachment(_tGun02);
+	W4 = CreateDefaultSubobject<UArrowComponent>(TEXT("W4"));
+	W4->SetupAttachment(TGun02);
+	W4->SetRelativeLocation(FVector(34.0f, 0.0f, -5.5f));
+	W4->ArrowColor = FColor(255.0f, 255.0f, 0.0f);
+	W4->ArrowLength = 0.5f;
+	
+	HealthComp = CreateDefaultSubobject<UHealthComponent>(TEXT("HealthComp"));
+	HealthComp->maxHealth = 20.0f;
 }
 
 // Called when the game starts or when spawned
 void ATank::BeginPlay()
 {
 	Super::BeginPlay();
-	
 }
 
 // Called every frame
@@ -72,12 +101,37 @@ void ATank::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	ETraceTypeQuery TraceType = UEngineTypes::ConvertToTraceType(ECollisionChannel::ECC_Visibility);
+	FHitResult HitResult;
+	GetLocalViewingPlayerController()->GetHitResultUnderCursorByChannel(TraceType, true, HitResult);
+	
+	FVector newVector = FVector(HitResult.Location.X, HitResult.Location.Y, TCore01->GetComponentLocation().Z);
+	FRotator newRotation = UKismetMathLibrary::FindLookAtRotation(TCore01->GetComponentLocation(), newVector);
+
+	TCore01->SetWorldRotation(newRotation);
 }
 
-// Called to bind functionality to input
-void ATank::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+void ATank::IMove_Implementation(float inputValue)
 {
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
+}
 
+void ATank::ITurn_Implementation(float inputValue)
+{
+}
+
+void ATank::IPrimaryAction_Implementation(bool bPressed)
+{
+}
+
+void ATank::ISecondaryAction_Implementation(bool bPressed)
+{
+}
+
+void ATank::IJump_Implementation(bool bPressed)
+{
+}
+
+void ATank::IUpdateRespawn_Implementation(FVector newRespawn)
+{
 }
 

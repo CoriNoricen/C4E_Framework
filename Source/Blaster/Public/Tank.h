@@ -3,14 +3,17 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "CascadeParticleSystemComponent.h"
+#include "HealthComponent.h"
 #include "GameFramework/Character.h"
+#include "Inputable.h"
 #include "Tank.generated.h"
 
 class UCameraComponent;
 class USpringArmComponent;
 
 UCLASS(Abstract)
-class BLASTER_API ATank : public ACharacter
+class BLASTER_API ATank : public ACharacter, public IInputable
 {
 	GENERATED_BODY()
 
@@ -25,60 +28,61 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-
-	// Called to bind functionality to input
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	
+	//inheritance 
+	virtual void IMove_Implementation(float inputValue) override;
+	virtual void ITurn_Implementation(float inputValue) override;
+	virtual void IPrimaryAction_Implementation(bool bPressed) override;
+	virtual void ISecondaryAction_Implementation(bool bPressed) override;
+	virtual void IJump_Implementation(bool bPressed) override;
+	virtual void IUpdateRespawn_Implementation(FVector newRespawn) override;
 	
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UCapsuleComponent> _capsule;
+	TObjectPtr<UArrowComponent> RotTracks;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UArrowComponent> _arrow;
+	TObjectPtr<UStaticMeshComponent> Plane;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<USkeletalMeshComponent> _mesh;
+	TObjectPtr<USpringArmComponent> SpringArm;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UArrowComponent> _rotTracks;
+	TObjectPtr<UCameraComponent> Camera;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UStaticMeshComponent> _plane;
+	TObjectPtr<UStaticMeshComponent> Track01;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UStaticMeshComponent> _track01;
-	
-	//treads
+	TObjectPtr<UCascadeParticleSystemComponent> Treads;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UStaticMeshComponent> _track02;
-	
-	//treads1
+	TObjectPtr<UStaticMeshComponent> Track02;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<USpringArmComponent> _springArm;
+	TObjectPtr<UCascadeParticleSystemComponent> Treads1;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UCameraComponent> _camera;
+	TObjectPtr<UStaticMeshComponent> TCore01;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UStaticMeshComponent> _tCore01;
+	TObjectPtr<UStaticMeshComponent> TGun01;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UStaticMeshComponent> _tGun01;
+	TObjectPtr<UArrowComponent> W1;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UArrowComponent> _w1;
+	TObjectPtr<UArrowComponent> W2;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UArrowComponent> _w2;
+	TObjectPtr<UStaticMeshComponent> TGun02;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UStaticMeshComponent> _tGun02;
+	TObjectPtr<UArrowComponent> W3;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UArrowComponent> _w3;
+	TObjectPtr<UArrowComponent> W4;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UArrowComponent> _w4;
+	TObjectPtr<UHealthComponent> HealthComp;
 };
