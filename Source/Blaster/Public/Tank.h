@@ -30,12 +30,12 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	
 	//inheritance 
-	virtual void IMove_Implementation(float inputValue) override;
-	virtual void ITurn_Implementation(float inputValue) override;
+	virtual void IMove_Implementation(float InputValue) override;
+	virtual void ITurn_Implementation(float InputValue) override;
 	virtual void IPrimaryAction_Implementation(bool bPressed) override;
 	virtual void ISecondaryAction_Implementation(bool bPressed) override;
 	virtual void IJump_Implementation(bool bPressed) override;
-	virtual void IUpdateRespawn_Implementation(FVector newRespawn) override;
+	virtual void IUpdateRespawn_Implementation(FVector NewRespawn) override;
 	
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
@@ -85,4 +85,69 @@ public:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TObjectPtr<UHealthComponent> HealthComp;
+	
+	//variables
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	float Health = 50.0f;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FVector RestartPoint = FVector(0.0f, 0.0f, 0.0f);
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	float RespawnTime = 2.0f;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FTimerHandle RespawnTimerHandle;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	bool bSecondaryShotCharged = false;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TArray<AActor*> ElectricArray;
+	
+private:
+	bool bHasFiredPrimary = false;
+	bool bHasFiredSecondary = true;
+	int ArrowTracker = 0;
+	//NOT WORKING
+	UArrowComponent* FiringPoints[4] = {W1, W3, W2, W4 };
+	
+	//functions from blueprint
+public:
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void FireProjectile(UArrowComponent* FirePoint, bool Gun01, TSubclassOf<AActor> Projectile);
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void ResetPrimaryFire();
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void FireSecondary();
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void ResetSecondaryFire();
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void Charge();
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void ChargeStopSearching();
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void ResetCharge();
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void TankDestroyed(AController* DestroyedInstigator, AActor* DestroyedCauser);
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void Respawn();
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void CreateHUD();
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void SetRespawnPoint(bool UsingOwnPlace, FVector RespawnPoint);
+	
+private:
+	void FireProjectileFromTurret(TSubclassOf<AActor> Projectile);
 };

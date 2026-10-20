@@ -57,7 +57,7 @@ void UHealthComponent::ApplyDamage_Implementation(AActor* DamagedActor, float Da
 		return;
 
 	//UE_LOG(LogTemp, Warning, TEXT("damage applied %f"), Damage);
-	currentHealth = UKismetMathLibrary::FClamp(currentHealth - Damage, 0.0f, maxHealth);
+	currentHealth = UKismetMathLibrary::FClamp(currentHealth - (UKismetMathLibrary::FClamp(Damage - Armour, 0.0f, Damage)), 0.0f, maxHealth);
 	OnHealthModified.Broadcast(currentHealth > 0.0f, currentHealth, Damage, currentHealth / maxHealth);
 	CheckDeath(InstigatedBy, DamageCauser);
 }

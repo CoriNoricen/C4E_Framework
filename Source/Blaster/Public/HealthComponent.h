@@ -36,6 +36,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float maxHealth = 50.0f;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	float Armour = 0.0f;
+	
 	//public functions
 public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)

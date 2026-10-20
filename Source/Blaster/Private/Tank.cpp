@@ -7,13 +7,17 @@
 #include "Camera/CameraComponent.h"
 #include "Components/ArrowComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "Kismet/KismetSystemLibrary.h"
 
 // Sets default values
 ATank::ATank()
 {
 	RootComponent->SetRelativeScale3D(FVector(2.0f, 2.0f, 2.0f));
+	GetCapsuleComponent()->SetCapsuleHalfHeight(25.23f);
+	GetCapsuleComponent()->SetCapsuleRadius(20);
 	
 	RotTracks = CreateDefaultSubobject<UArrowComponent>(TEXT("RotTracks"));
 	RotTracks->SetupAttachment(RootComponent);
@@ -94,6 +98,15 @@ ATank::ATank()
 void ATank::BeginPlay()
 {
 	Super::BeginPlay();
+	
+	SetRespawnPoint(false, FVector(0.0f, 0.0f, 0.0f));
+	HealthComp->ResetHealth();
+	
+	HealthComp->OnDeath.AddUniqueDynamic(this, &ATank::TankDestroyed);
+	
+	CreateHUD();
+	
+	//set electric array
 }
 
 // Called every frame
@@ -104,34 +117,141 @@ void ATank::Tick(float DeltaTime)
 	ETraceTypeQuery TraceType = UEngineTypes::ConvertToTraceType(ECollisionChannel::ECC_Visibility);
 	FHitResult HitResult;
 	GetLocalViewingPlayerController()->GetHitResultUnderCursorByChannel(TraceType, true, HitResult);
-	
-	FVector newVector = FVector(HitResult.Location.X, HitResult.Location.Y, TCore01->GetComponentLocation().Z);
-	FRotator newRotation = UKismetMathLibrary::FindLookAtRotation(TCore01->GetComponentLocation(), newVector);
 
-	TCore01->SetWorldRotation(newRotation);
+	FVector NewVector = FVector(HitResult.Location.X, HitResult.Location.Y, TCore01->GetComponentLocation().Z);
+	FRotator NewRotation = UKismetMathLibrary::FindLookAtRotation(TCore01->GetComponentLocation(), NewVector);
+
+	TCore01->SetWorldRotation(NewRotation);
 }
 
-void ATank::IMove_Implementation(float inputValue)
+void ATank::IMove_Implementation(float InputValue)
 {
+	FVector WorldDirection = UKismetMathLibrary::Conv_RotatorToVector(RotTracks->GetComponentRotation()) * InputValue;
+	APawn::AddMovementInput(WorldDirection, 0.5f, false);
 }
 
-void ATank::ITurn_Implementation(float inputValue)
+void ATank::ITurn_Implementation(float InputValue)
 {
+	RotTracks->AddRelativeRotation(FRotator(0.0f, InputValue * 1.25f, 0.0f));
 }
 
 void ATank::IPrimaryAction_Implementation(bool bPressed)
 {
+	if (!bPressed || HealthComp->IsDead())
+		return;
+	
+	if (bHasFiredPrimary)
+		return;
+	
+	bHasFiredPrimary = true;
+	//CHANGE NULLPTR TO BP TANK SHOT
+	ATank::FireProjectileFromTurret(nullptr);
 }
 
 void ATank::ISecondaryAction_Implementation(bool bPressed)
 {
+	if (!bPressed || HealthComp->IsDead())
+		return;
+	
+	if (bSecondaryShotCharged)
+		FireSecondary();
+	else
+		Charge();
 }
 
 void ATank::IJump_Implementation(bool bPressed)
 {
+	ACharacter::Jump();
 }
 
-void ATank::IUpdateRespawn_Implementation(FVector newRespawn)
+void ATank::IUpdateRespawn_Implementation(FVector NewRespawn)
 {
+	ATank::SetRespawnPoint(false, NewRespawn);
+}
+
+void ATank::FireProjectileFromTurret(TSubclassOf<AActor> Projectile)
+{
+	bool bGun01 = ArrowTracker % 2 == 0 ? true : false;
+	ATank::FireProjectile(FiringPoints[ArrowTracker], bGun01, Projectile);
+	
+	ArrowTracker++;
+	if (ArrowTracker == 4)
+		ArrowTracker = 0;
+}
+
+void ATank::CreateHUD_Implementation()
+{
+	//NOT YET
+}
+
+void ATank::SetRespawnPoint_Implementation(bool UsingOwnPlace, FVector RespawnPoint)
+{
+	if (UsingOwnPlace)
+		RestartPoint = FVector(GetActorLocation().X, GetActorLocation().Y, GetActorLocation().Z + 50.0f);
+	else
+		RestartPoint = RespawnPoint;
+}
+
+void ATank::FireProjectile_Implementation(UArrowComponent* FirePoint, bool Gun01, TSubclassOf<AActor> Projectile)
+{
+	//LATER
+}
+
+void ATank::ResetPrimaryFire_Implementation()
+{
+	bHasFiredPrimary = false;
+}
+
+void ATank::FireSecondary_Implementation()
+{
+	if (bHasFiredSecondary)
+		return;
+	
+	bHasFiredSecondary = true;
+	ATank::ResetCharge();
+	bSecondaryShotCharged = false;
+	
+	//CHANGE NULLPTR TO BP LIGHTNING SHOT
+	ATank::FireProjectileFromTurret(nullptr);
+}
+
+void ATank::ResetSecondaryFire_Implementation()
+{
+	bHasFiredSecondary = false;
+}
+
+void ATank::Charge_Implementation()
+{
+	//LATER
+}
+
+void ATank::ChargeStopSearching_Implementation()
+{
+	//LATER
+}
+
+void ATank::ResetCharge_Implementation()
+{
+	//LATER
+}
+
+void ATank::TankDestroyed_Implementation(AController* DestroyedInstigator, AActor* DestroyedCauser)
+{
+	if (RespawnTimerHandle.IsValid())
+		return;
+	
+	GetCharacterMovement()->DisableMovement();
+	RootComponent->SetVisibility(false, true);
+	
+	//Spawn Emitter next
+}
+
+void ATank::Respawn_Implementation()
+{
+	SetActorLocation(RestartPoint);
+	HealthComp->ResetHealth();
+	GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+	RootComponent->SetVisibility(true, true);
+	RespawnTimerHandle.Invalidate();
 }
 
