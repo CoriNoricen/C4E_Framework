@@ -22,15 +22,15 @@ public:
 	TObjectPtr<UStaticMeshComponent> StaticMesh;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	ARectLight* RectLight;
+	TObjectPtr<URectLightComponent> RectLight;
 	
 	//variables
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	bool bIsPressed = false;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	AActor* ActorArray[];
+	//UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	//AActor* ActorArray[];
 	
 	// UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	// TSubclassOf<AActor> ProjectileCheck;
