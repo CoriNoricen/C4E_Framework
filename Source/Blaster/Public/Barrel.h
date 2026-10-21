@@ -4,22 +4,22 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "MyFirstActor.generated.h"
+#include "Barrel.generated.h"
 
 class UBoxComponent;
 
 UCLASS(Abstract)
-class BLASTER_API AMyFirstActor : public AActor
+class BLASTER_API ABarrel : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	AMyFirstActor();
+	ABarrel();
 	
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UBoxComponent> _collider;
+	TObjectPtr<UBoxComponent> Collider;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UStaticMeshComponent> _staticMesh;
+	TObjectPtr<UStaticMeshComponent> StaticMesh;
 };

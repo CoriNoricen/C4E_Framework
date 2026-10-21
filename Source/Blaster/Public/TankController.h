@@ -22,12 +22,16 @@ public:
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, category = Input)
 	TObjectPtr<UInputAction> ForwardAction;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, category = Input)
 	TObjectPtr<UInputAction> TurnAction;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, category = Input)
 	TObjectPtr<UInputAction> FireAction;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, category = Input)
 	TObjectPtr<UInputAction> JumpAction;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, category = Input)
 	TObjectPtr<UInputAction> VacuumAction;
 	
