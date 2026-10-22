@@ -92,6 +92,11 @@ ATank::ATank()
 	
 	HealthComp = CreateDefaultSubobject<UHealthComponent>(TEXT("HealthComp"));
 	HealthComp->maxHealth = 20.0f;
+	
+	FiringPoints.Add(W1);
+	FiringPoints.Add(W3);
+	FiringPoints.Add(W2);
+	FiringPoints.Add(W4);
 }
 
 // Called when the game starts or when spawned
@@ -171,8 +176,9 @@ void ATank::IUpdateRespawn_Implementation(FVector NewRespawn)
 
 void ATank::FireProjectileFromTurret(TSubclassOf<AActor> Projectile)
 {
-	bool bGun01 = ArrowTracker % 2 == 0 ? true : false;
-	ATank::FireProjectile(FiringPoints[ArrowTracker], bGun01, Projectile);
+	//bool bGun01 = ArrowTracker % 2 == 0 ? true : false;
+
+	FireProjectile(FiringPoints[ArrowTracker], ArrowTracker % 2 == 0, Projectile);
 	
 	ArrowTracker++;
 	if (ArrowTracker == 4)
@@ -192,9 +198,13 @@ void ATank::SetRespawnPoint_Implementation(bool UsingOwnPlace, FVector RespawnPo
 		RestartPoint = RespawnPoint;
 }
 
-void ATank::FireProjectile_Implementation(UArrowComponent* FirePoint, bool Gun01, TSubclassOf<AActor> Projectile)
+void ATank::FireProjectile_Implementation(UArrowComponent* FiringPoint, bool Gun01, TSubclassOf<AActor> Projectile)
 {
-	//LATER
+	if (!TankShot)
+		return;
+	
+	FActorSpawnParameters SpawnParameters;
+	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 }
 
 void ATank::ResetPrimaryFire_Implementation()

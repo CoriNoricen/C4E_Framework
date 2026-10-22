@@ -7,7 +7,7 @@
 #include "GameFramework/Actor.h"
 #include "PoweredConsole.generated.h"
 
-UCLASS()
+UCLASS(Abstract)
 class BLASTER_API APoweredConsole : public AActor
 {
 	GENERATED_BODY()
@@ -15,6 +15,10 @@ class BLASTER_API APoweredConsole : public AActor
 public:
 	// Sets default values for this actor's properties
 	APoweredConsole();
+	
+protected:
+	// Called when the game starts or when spawned
+	virtual void BeginPlay() override;
 
 	//components of body
 public:
@@ -29,11 +33,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	bool bIsPressed = false;
 	
-	//UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	//AActor* ActorArray[];
-	
 	// UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	// TSubclassOf<AActor> ProjectileCheck;
+	// AActor* ActorArray[4];
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TSubclassOf<AActor> ProjectileCheck;
 	
 public:
 	UFUNCTION(BlueprintNativeEvent, BluePrintCallable)

@@ -7,6 +7,7 @@
 #include "HealthComponent.h"
 #include "GameFramework/Character.h"
 #include "Inputable.h"
+#include "TankShot.h"
 #include "Tank.generated.h"
 
 class UCameraComponent;
@@ -106,17 +107,22 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<AActor*> ElectricArray;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TSubclassOf<ATankShot> TankShot;
+	
 private:
 	bool bHasFiredPrimary = false;
+	
 	bool bHasFiredSecondary = true;
+	
 	int ArrowTracker = 0;
-	//NOT WORKING
-	UArrowComponent* FiringPoints[4] = {W1, W3, W2, W4 };
+	
+	TArray<TObjectPtr<UArrowComponent>> FiringPoints;
 	
 	//functions from blueprint
 public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void FireProjectile(UArrowComponent* FirePoint, bool Gun01, TSubclassOf<AActor> Projectile);
+	void FireProjectile(UArrowComponent* FiringPoint, bool Gun01, TSubclassOf<AActor> Projectile);
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void ResetPrimaryFire();
