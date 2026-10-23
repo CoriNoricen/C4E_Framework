@@ -3,16 +3,6 @@
 
 #include "Tank.h"
 
-#include "CascadeParticleSystemComponent.h"
-#include "Camera/CameraComponent.h"
-#include "Components/ArrowComponent.h"
-#include "Components/CapsuleComponent.h"
-#include "GameFramework/CharacterMovementComponent.h"
-#include "GameFramework/SpringArmComponent.h"
-#include "Kismet/GameplayStatics.h"
-#include "Kismet/KismetMathLibrary.h"
-#include "Kismet/KismetSystemLibrary.h"
-
 // Sets default values
 ATank::ATank()
 {
@@ -122,6 +112,7 @@ void ATank::BeginPlay()
 	}
 	
 	//set electric array
+	UGameplayStatics::GetAllActorsOfClass(this, Electricity, ElectricArray);
 }
 
 // Called every frame
@@ -259,17 +250,37 @@ void ATank::ResetSecondaryFire_Implementation()
 
 void ATank::Charge_Implementation()
 {
-	//LATER
-}
+	//spawn system attached
+	UNiagaraFunctionLibrary::SpawnSystemAttached(LightningBeam, TCore01, FName("LightningBeam"), 
+		FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 0.0f, 0.0f), EAttachLocation::KeepRelativeOffset, true);
 
-void ATank::ChargeStopSearching_Implementation()
-{
-	//LATER
+	//Line trace to see if you have hit electricity
+	FVector StartLocation = TCore01->GetComponentLocation();
+	FVector EndLocation = TCore01->GetComponentLocation() + TCore01->GetForwardVector() * 500;
+	TArray<AActor*> ActorsToIgnore = { this };
+	UKismetSystemLibrary::LineTraceSingle(this, StartLocation, EndLocation, UEngineTypes::ConvertToTraceType(ECC_Visibility), 
+		false, ActorsToIgnore, EDrawDebugTrace::None, OutHit, true);
+	
+	if (!OutHit.IsValidBlockingHit())
+		return;
+	
+	//find proof electric array has been charged
+	for (AActor* OutActor : ElectricArray)
+	{
+		if (OutActor == OutHit.GetActor() && !bHasChargedSecondary)
+		{
+			bHasChargedSecondary = true;
+			bSecondaryShotCharged = true;
+			
+			ResetSecondaryFire();
+			break;
+		}
+	}
 }
 
 void ATank::ResetCharge_Implementation()
 {
-	//LATER
+	bHasChargedSecondary = false;
 }
 
 void ATank::TankDestroyed_Implementation(AController* DestroyedInstigator, AActor* DestroyedCauser)
@@ -281,6 +292,10 @@ void ATank::TankDestroyed_Implementation(AController* DestroyedInstigator, AActo
 	RootComponent->SetVisibility(false, true);
 	
 	//Spawn Emitter next
+	UGameplayStatics::SpawnEmitterAtLocation(this, Dead, GetActorLocation(), FRotator(0.0f, 0.0f, 0.0f));
+	
+	//respawn
+	GetWorldTimerManager().SetTimer(RespawnTimerHandle, this, &ATank::Respawn, RespawnTime);
 }
 
 void ATank::Respawn_Implementation()

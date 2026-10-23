@@ -7,8 +7,18 @@
 #include "HealthComponent.h"
 #include "GameFramework/Character.h"
 #include "Inputable.h"
+#include "LightningShot.h"
 #include "TankShot.h"
 #include "Components/TimelineComponent.h"
+#include "Camera/CameraComponent.h"
+#include "Components/ArrowComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "NiagaraFunctionLibrary.h"
 #include "Tank.generated.h"
 
 class UCameraComponent;
@@ -110,13 +120,22 @@ public:
 	TArray<AActor*> ElectricArray;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TSubclassOf<AActor> Electricity;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TSubclassOf<ATankShot> TankShot;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TSubclassOf<ATankShot> ElectricityShot;
+	TSubclassOf<ALightningShot> ElectricityShot;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TObjectPtr<UParticleSystem> ShotBase;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<UParticleSystem> Dead;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<UNiagaraSystem> LightningBeam;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TObjectPtr<UTimelineComponent> Gun1Recoil;
@@ -132,11 +151,15 @@ private:
 	
 	bool bHasFiredSecondary = true;
 	
+	bool bHasChargedSecondary = false;
+	
 	int ArrowTracker = 0;
 	
 	TArray<TObjectPtr<UArrowComponent>> FiringPoints;
 	
 	FTimerHandle ResetPrimaryFireTimerHandle;
+	
+	FHitResult OutHit;
 	
 	//functions from blueprint
 public:
@@ -154,9 +177,6 @@ public:
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void Charge();
-	
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void ChargeStopSearching();
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void ResetCharge();
