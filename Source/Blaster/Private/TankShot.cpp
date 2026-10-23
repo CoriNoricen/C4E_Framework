@@ -31,7 +31,7 @@ void ATankShot::BeginPlay()
 	Super::BeginPlay();
 	
 	Sphere->OnComponentBeginOverlap.AddUniqueDynamic(this, &ATankShot::SphereBeginOverlap);
-	GetWorld()->GetTimerManager().SetTimer(KillShotTimerHandle, this, &ATankShot::KillShot, 0.75f);
+	GetWorldTimerManager().SetTimer(KillShotTimerHandle, this, &ATankShot::KillShot, 0.75f);
 }
 
 void ATankShot::SphereBeginOverlap_Implementation(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, 

@@ -8,6 +8,7 @@
 #include "GameFramework/Character.h"
 #include "Inputable.h"
 #include "TankShot.h"
+#include "Components/TimelineComponent.h"
 #include "Tank.generated.h"
 
 class UCameraComponent;
@@ -98,6 +99,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float RespawnTime = 2.0f;
 	
+	//not public
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FTimerHandle RespawnTimerHandle;
 	
@@ -110,6 +112,21 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TSubclassOf<ATankShot> TankShot;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TSubclassOf<ATankShot> ElectricityShot;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<UParticleSystem> ShotBase;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<UTimelineComponent> Gun1Recoil;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<UTimelineComponent> Gun2Recoil;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<UCurveFloat> RecoilCurve;
+	
 private:
 	bool bHasFiredPrimary = false;
 	
@@ -119,10 +136,12 @@ private:
 	
 	TArray<TObjectPtr<UArrowComponent>> FiringPoints;
 	
+	FTimerHandle ResetPrimaryFireTimerHandle;
+	
 	//functions from blueprint
 public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void FireProjectile(UArrowComponent* FiringPoint, bool Gun01, TSubclassOf<AActor> Projectile);
+	void FireProjectile(UArrowComponent* FiringPoint, TSubclassOf<AActor> Projectile);
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void ResetPrimaryFire();
@@ -153,6 +172,15 @@ public:
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void SetRespawnPoint(bool UsingOwnPlace, FVector RespawnPoint);
+	
+	UFUNCTION()
+	void Gun1Tick(float value);
+	
+	UFUNCTION()
+	void Gun2Tick(float value);
+	
+	FOnTimelineFloat OnGun1Update;
+	FOnTimelineFloat OnGun2Update;
 	
 private:
 	void FireProjectileFromTurret(TSubclassOf<AActor> Projectile);

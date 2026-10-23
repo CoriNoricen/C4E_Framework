@@ -9,6 +9,7 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Kismet/KismetSystemLibrary.h"
 
@@ -93,10 +94,10 @@ ATank::ATank()
 	HealthComp = CreateDefaultSubobject<UHealthComponent>(TEXT("HealthComp"));
 	HealthComp->maxHealth = 20.0f;
 	
-	FiringPoints.Add(W1);
-	FiringPoints.Add(W3);
-	FiringPoints.Add(W2);
-	FiringPoints.Add(W4);
+	Gun1Recoil = CreateDefaultSubobject<UTimelineComponent>(TEXT("Gun1 Timeline"));
+	Gun2Recoil = CreateDefaultSubobject<UTimelineComponent>(TEXT("Gun2 Timeline"));
+	
+	FiringPoints.Add(W1); FiringPoints.Add(W3); FiringPoints.Add(W2); FiringPoints.Add(W4);
 }
 
 // Called when the game starts or when spawned
@@ -110,6 +111,15 @@ void ATank::BeginPlay()
 	HealthComp->OnDeath.AddUniqueDynamic(this, &ATank::TankDestroyed);
 	
 	CreateHUD();
+	
+	if (RecoilCurve)
+	{
+		OnGun1Update.BindDynamic(this, &ATank::Gun1Tick);
+		Gun1Recoil->AddInterpFloat(RecoilCurve, OnGun1Update);
+		
+		OnGun2Update.BindDynamic(this, &ATank::Gun2Tick);
+		Gun2Recoil->AddInterpFloat(RecoilCurve, OnGun2Update);
+	}
 	
 	//set electric array
 }
@@ -149,8 +159,10 @@ void ATank::IPrimaryAction_Implementation(bool bPressed)
 		return;
 	
 	bHasFiredPrimary = true;
-	//CHANGE NULLPTR TO BP TANK SHOT
-	ATank::FireProjectileFromTurret(nullptr);
+	
+	FireProjectileFromTurret(TankShot);
+	
+	GetWorldTimerManager().SetTimer(ResetPrimaryFireTimerHandle, this, &ATank::ResetPrimaryFire, 0.2f);
 }
 
 void ATank::ISecondaryAction_Implementation(bool bPressed)
@@ -176,10 +188,15 @@ void ATank::IUpdateRespawn_Implementation(FVector NewRespawn)
 
 void ATank::FireProjectileFromTurret(TSubclassOf<AActor> Projectile)
 {
-	//bool bGun01 = ArrowTracker % 2 == 0 ? true : false;
-
-	FireProjectile(FiringPoints[ArrowTracker], ArrowTracker % 2 == 0, Projectile);
+	FireProjectile(FiringPoints[ArrowTracker], Projectile);
 	
+	//gun recoil
+	if (ArrowTracker % 2 == 0)
+		Gun1Recoil->PlayFromStart();
+	else
+		Gun2Recoil->PlayFromStart();
+	
+	//find next shooting location
 	ArrowTracker++;
 	if (ArrowTracker == 4)
 		ArrowTracker = 0;
@@ -198,13 +215,24 @@ void ATank::SetRespawnPoint_Implementation(bool UsingOwnPlace, FVector RespawnPo
 		RestartPoint = RespawnPoint;
 }
 
-void ATank::FireProjectile_Implementation(UArrowComponent* FiringPoint, bool Gun01, TSubclassOf<AActor> Projectile)
+void ATank::FireProjectile_Implementation(UArrowComponent* FiringPoint, TSubclassOf<AActor> Projectile)
 {
-	if (!TankShot)
+	if (!Projectile)
 		return;
 	
+	//fire projectile (also set up parameters)
 	FActorSpawnParameters SpawnParameters;
 	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	SpawnParameters.Instigator = this;
+	FVector SpawnLocation = FiringPoint->GetComponentLocation();
+	FRotator SpawnRotation = FiringPoint->GetComponentRotation();
+	GetWorld()->SpawnActor(Projectile, &SpawnLocation, &SpawnRotation, SpawnParameters);
+	
+	//spawn emitter
+	if (ShotBase)
+	{
+		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ShotBase, SpawnLocation, SpawnRotation);
+	}
 }
 
 void ATank::ResetPrimaryFire_Implementation()
@@ -218,11 +246,10 @@ void ATank::FireSecondary_Implementation()
 		return;
 	
 	bHasFiredSecondary = true;
-	ATank::ResetCharge();
+	ResetCharge();
 	bSecondaryShotCharged = false;
 	
-	//CHANGE NULLPTR TO BP LIGHTNING SHOT
-	ATank::FireProjectileFromTurret(nullptr);
+	FireProjectileFromTurret(ElectricityShot);
 }
 
 void ATank::ResetSecondaryFire_Implementation()
@@ -265,3 +292,12 @@ void ATank::Respawn_Implementation()
 	RespawnTimerHandle.Invalidate();
 }
 
+void ATank::Gun1Tick(float value)
+{
+	TGun01->SetRelativeLocation(FVector(value, -15.0f, 0.0f));
+}
+
+void ATank::Gun2Tick(float value)
+{
+	TGun02->SetRelativeLocation(FVector(value, 15.0f, 0.0f));
+}
