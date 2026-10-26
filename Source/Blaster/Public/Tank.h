@@ -24,6 +24,8 @@
 class UCameraComponent;
 class USpringArmComponent;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHealthUpdatedSignature, float, HealthRatio);
+
 UCLASS(Abstract)
 class BLASTER_API ATank : public ACharacter, public IInputable
 {
@@ -188,10 +190,10 @@ public:
 	void Respawn();
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void CreateHUD();
-	
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void SetRespawnPoint(bool UsingOwnPlace, FVector RespawnPoint);
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	void HealthChangedHandler(bool bPosiitve, float newHealth, float healthDelta, float healthRatio);
 	
 	UFUNCTION()
 	void Gun1Tick(float value);
@@ -204,4 +206,8 @@ public:
 	
 private:
 	void FireProjectileFromTurret(TSubclassOf<AActor> Projectile);
+	
+	//public delegates
+public:
+	FHealthUpdatedSignature OnHealthUpdated;
 };

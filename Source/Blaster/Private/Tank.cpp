@@ -99,8 +99,7 @@ void ATank::BeginPlay()
 	HealthComp->ResetHealth();
 	
 	HealthComp->OnDeath.AddUniqueDynamic(this, &ATank::TankDestroyed);
-	
-	CreateHUD();
+	HealthComp->OnHealthModified.AddUniqueDynamic(this, &ATank::HealthChangedHandler);
 	
 	if (RecoilCurve)
 	{
@@ -174,14 +173,14 @@ void ATank::IJump_Implementation(bool bPressed)
 
 void ATank::IUpdateRespawn_Implementation(FVector NewRespawn)
 {
-	ATank::SetRespawnPoint(false, NewRespawn);
+	SetRespawnPoint(false, NewRespawn);
 }
 
 void ATank::FireProjectileFromTurret(TSubclassOf<AActor> Projectile)
 {
 	FireProjectile(FiringPoints[ArrowTracker], Projectile);
 	
-	//gun recoil
+	//gun recoil ------------------------ SOMETHING HERE I THINK -------------------------------
 	if (ArrowTracker % 2 == 0)
 		Gun1Recoil->PlayFromStart();
 	else
@@ -191,11 +190,6 @@ void ATank::FireProjectileFromTurret(TSubclassOf<AActor> Projectile)
 	ArrowTracker++;
 	if (ArrowTracker == 4)
 		ArrowTracker = 0;
-}
-
-void ATank::CreateHUD_Implementation()
-{
-	//NOT YET
 }
 
 void ATank::SetRespawnPoint_Implementation(bool UsingOwnPlace, FVector RespawnPoint)
@@ -307,12 +301,17 @@ void ATank::Respawn_Implementation()
 	RespawnTimerHandle.Invalidate();
 }
 
+void ATank::HealthChangedHandler_Implementation(bool bPositive, float newHealth, float healthDelta, float healthRatio)
+{
+	OnHealthUpdated.Broadcast(healthRatio);
+}
+
 void ATank::Gun1Tick(float value)
 {
-	TGun01->SetRelativeLocation(FVector(value, -15.0f, 0.0f));
+	TGun01->SetRelativeLocation(FVector(value, 15.0f, 0.0f));
 }
 
 void ATank::Gun2Tick(float value)
 {
-	TGun02->SetRelativeLocation(FVector(value, 15.0f, 0.0f));
+	TGun02->SetRelativeLocation(FVector(value, -15.0f, 0.0f));
 }

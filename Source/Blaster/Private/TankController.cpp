@@ -6,6 +6,9 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Inputable.h"
+#include "MainUIWidget.h"
+#include "Tank.h"
+#include "Blueprint/UserWidget.h"
 #include "Kismet/KismetSystemLibrary.h"
 
 void ATankController::OnForward(const FInputActionInstance& Instance)
@@ -64,6 +67,17 @@ void ATankController::OnPossess(APawn* InPawn)
 		{
 			Subsystem->ClearAllMappings();
 			Subsystem->AddMappingContext(MappingContext, 0);
+		}
+	}
+	
+	if (MainUI)
+	{
+		MainUIRef = CreateWidget<UMainUIWidget, ATankController*>(this, MainUI.Get());
+		MainUIRef->AddToViewport();
+		if (ATank* tank = Cast<ATank>(InPawn))
+		{
+			TankREF = tank;
+			tank->OnHealthUpdated.AddUniqueDynamic(MainUIRef, &UMainUIWidget::UpdateHealthBar);
 		}
 	}
 	

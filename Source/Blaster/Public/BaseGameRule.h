@@ -20,25 +20,16 @@ public:
 	UBaseGameRule();
 
 	//public variables
-public: 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	int ruleID = 0;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	bool bCompleted = false;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
 	bool bMajorRule = false;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TSubclassOf<class UUserWidget> ruleUI;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+	TSubclassOf<UUserWidget> ruleUI;
 	
+	//public variables DO THESE AND DELEGATES CHECK IF NEEDED TO BE PUBLIC AND PROBABLY IMPLEMENTABLE OR SMTH
 public: 
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void InitRule(int ID);
-	
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void UpdateRuleConditions();
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void CompleteRule();
@@ -50,4 +41,8 @@ public:
 	
 	UPROPERTY(BlueprintCallable, BlueprintAssignable)
 	FRuleUpdatedSignature OnRuleUpdated;
+	
+private:
+	int ruleID = 0;
+	bool bCompleted = false;
 };

@@ -17,7 +17,7 @@ public:
 	// Sets default values for this actor's properties
 	ABarrel();
 	
-public:
+	//components of body
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TObjectPtr<UBoxComponent> Collider;
 	

@@ -7,6 +7,8 @@
 #include "InputMappingContext.h"
 #include "TankController.generated.h"
 
+class ATank;
+class UMainUIWidget;
 /**
  * 
  */
@@ -35,6 +37,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, category = Input)
 	TObjectPtr<UInputAction> VacuumAction;
 	
+	//UI Setup variables
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, category = UserInterface)
+	TSubclassOf<UMainUIWidget> MainUI;
+	UPROPERTY(VisibleAnywhere, category = UserInterface)
+	TObjectPtr<UMainUIWidget> MainUIRef;
+	
 private:
 	void OnForward(const FInputActionInstance& Instance);
 	void OnTurn(const FInputActionInstance& Instance);
@@ -45,4 +54,7 @@ private:
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
 	virtual void SetupInputComponent() override;
+	
+private:
+	ATank* TankREF;
 };
