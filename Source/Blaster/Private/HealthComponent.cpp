@@ -8,10 +8,7 @@
 
 
 // Sets default values for this component's properties
-UHealthComponent::UHealthComponent()
-{
-
-}
+UHealthComponent::UHealthComponent() { }
 
 
 // Called when the game starts
@@ -24,46 +21,41 @@ void UHealthComponent::BeginPlay()
 
 void UHealthComponent::ResetHealth_Implementation()
 {
-	currentHealth = maxHealth;
+	CurrentHealth = MaxHealth;
 	bIsDead = false;
-	bIsInvulnerable = false;
 	
-	OnHealthModified.Broadcast(false, currentHealth, 0.0f, 1.0f);
+	OnHealthModified.Broadcast(false, CurrentHealth, 0.0f, 1.0f);
 }
 
-bool UHealthComponent::IsDead_Implementation()
+bool UHealthComponent::IsDead()
 {
 	return bIsDead;
 }
 
-void UHealthComponent::CheckDeath_Implementation(AController* instigator, AActor* causer)
+void UHealthComponent::CheckDeath(AController* instigator, AActor* causer)
 {
-	if (currentHealth <= 0.0f)
-	{
+	if (CurrentHealth <= 0.0f)
 		bIsDead = true;
-	}
 	
-	if (bIsDead)
-	{
+	if (IsDead())
 		OnDeath.Broadcast(instigator, causer);
-	}
 }
 
 void UHealthComponent::ApplyDamage_Implementation(AActor* DamagedActor, float Damage, const class UDamageType* DamageType, 
 													class AController* InstigatedBy, AActor* DamageCauser)
 {
-	//UE_LOG(LogTemp, Warning, TEXT("applydamage called"));
-	if (bIsDead || bIsInvulnerable)
+	//UE_LOG(LogTemp, Warning, TEXT("ApplyDamage called"));
+	if (IsDead())
 		return;
 
 	//UE_LOG(LogTemp, Warning, TEXT("damage applied %f"), Damage);
-	currentHealth = UKismetMathLibrary::FClamp(currentHealth - (UKismetMathLibrary::FClamp(Damage - Armour, 0.0f, Damage)), 0.0f, maxHealth);
-	OnHealthModified.Broadcast(currentHealth > 0.0f, currentHealth, Damage, currentHealth / maxHealth);
+	CurrentHealth = UKismetMathLibrary::FClamp(CurrentHealth - (UKismetMathLibrary::FClamp(Damage - Armour, 0.0f, Damage)), 0.0f, MaxHealth);
+	OnHealthModified.Broadcast(CurrentHealth > 0.0f, CurrentHealth, Damage, CurrentHealth / MaxHealth);
 	CheckDeath(InstigatedBy, DamageCauser);
 }
 
-float UHealthComponent::GetCurrentHealth_Implementation()
+float UHealthComponent::GetCurrentHealth()
 {
-	return currentHealth;
+	return CurrentHealth;
 }
 

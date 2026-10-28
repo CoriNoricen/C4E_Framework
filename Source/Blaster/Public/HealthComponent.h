@@ -25,42 +25,37 @@ protected:
 	//public variables
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	bool bIsDead = false;
+	float MaxHealth = 50.0f;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	bool bIsInvulnerable = false;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	float currentHealth = 0.0f;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	float maxHealth = 50.0f;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	float Armour = 0.0f;
+	
+	//private variables
+private:
+	bool bIsDead = false;
+	float CurrentHealth = 0.0f;
 	
 	//public functions
 public:
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	UFUNCTION(BlueprintPure)
 	float GetCurrentHealth();
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void ApplyDamage(AActor* DamagedActor, float Damage, const class UDamageType* DamageType, class AController* InstigatedBy, AActor* DamageCauser);
 	
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	UFUNCTION(BlueprintCallable)
 	void CheckDeath(AController* instigator, AActor* causer);
 	
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	UFUNCTION(BlueprintPure)
 	bool IsDead();
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void ResetHealth();
 	
-	//public delegates
-public: 
-	UPROPERTY(BlueprintCallable, BlueprintAssignable)
+	//public delegates MAYBE CHANGE ENCAPSULATION
+	UPROPERTY(BlueprintAssignable)
 	FHealthModifiedSignature OnHealthModified;
 	
-	UPROPERTY(BlueprintCallable, BlueprintAssignable)
+	UPROPERTY(BlueprintAssignable)
 	FDeathSignature OnDeath;
 };

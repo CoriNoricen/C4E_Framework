@@ -3,9 +3,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Blueprint/UserWidget.h"
 #include "Components/ActorComponent.h"
 #include "BaseGameRule.generated.h"
+
+class UUserWidget;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FRuleCompletedSignature, int, ID, bool, bSuccessful);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FRuleUpdatedSignature);
@@ -20,29 +21,27 @@ public:
 	UBaseGameRule();
 
 	//public variables
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	bool bMajorRule = false;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-	TSubclassOf<UUserWidget> ruleUI;
+	UPROPERTY(VisibleDefaultsOnly, BlueprintReadOnly)
+	bool bCompleted = false;
 	
-	//public variables DO THESE AND DELEGATES CHECK IF NEEDED TO BE PUBLIC AND PROBABLY IMPLEMENTABLE OR SMTH
-public: 
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TSubclassOf<UUserWidget> RuleUI;
+	
+	//public functions TURN PROTECTED BOTH
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable) 
 	void InitRule(int ID);
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void CompleteRule();
 	
-	//public delegates
+	//public delegates TO PROTECTED
 public: 
-	UPROPERTY(BlueprintCallable, BlueprintAssignable)
+	UPROPERTY(BlueprintAssignable)
 	FRuleCompletedSignature OnRuleCompleted;
 	
-	UPROPERTY(BlueprintCallable, BlueprintAssignable)
-	FRuleUpdatedSignature OnRuleUpdated;
-	
 private:
-	int ruleID = 0;
-	bool bCompleted = false;
+	int RuleID = 0;
 };

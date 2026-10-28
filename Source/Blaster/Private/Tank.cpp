@@ -82,7 +82,7 @@ ATank::ATank()
 	W4->ArrowLength = 0.5f;
 	
 	HealthComp = CreateDefaultSubobject<UHealthComponent>(TEXT("HealthComp"));
-	HealthComp->maxHealth = 20.0f;
+	HealthComp->MaxHealth = 20.0f;
 	
 	Gun1Recoil = CreateDefaultSubobject<UTimelineComponent>(TEXT("Gun1 Timeline"));
 	Gun2Recoil = CreateDefaultSubobject<UTimelineComponent>(TEXT("Gun2 Timeline"));
