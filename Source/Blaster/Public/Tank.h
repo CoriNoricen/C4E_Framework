@@ -3,24 +3,18 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "CascadeParticleSystemComponent.h"
-#include "HealthComponent.h"
-#include "GameFramework/Character.h"
 #include "Inputable.h"
-#include "LightningShot.h"
-#include "TankShot.h"
 #include "Components/TimelineComponent.h"
-#include "Camera/CameraComponent.h"
-#include "Components/ArrowComponent.h"
-#include "Components/CapsuleComponent.h"
-#include "GameFramework/CharacterMovementComponent.h"
-#include "GameFramework/SpringArmComponent.h"
-#include "Kismet/GameplayStatics.h"
-#include "Kismet/KismetMathLibrary.h"
-#include "Kismet/KismetSystemLibrary.h"
-#include "NiagaraFunctionLibrary.h"
+#include "GameFramework/Character.h"
 #include "Tank.generated.h"
 
+class ABaseShot;
+class UTimelineComponent;
+class UNiagaraSystem;
+class ALightningShot;
+class ATankShot;
+class UHealthComponent;
+class UCascadeParticleSystemComponent;
 class UCameraComponent;
 class USpringArmComponent;
 
@@ -51,7 +45,7 @@ public:
 	virtual void IJump_Implementation(bool bPressed) override;
 	virtual void IUpdateRespawn_Implementation(FVector NewRespawn) override;
 	
-public:
+	//components of body
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TObjectPtr<UArrowComponent> RotTracks;
 	
@@ -100,112 +94,104 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TObjectPtr<UHealthComponent> HealthComp;
 	
-	//variables
-public:
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	//public variables
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
 	float Health = 50.0f;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FVector RestartPoint = FVector(0.0f, 0.0f, 0.0f);
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
 	float RespawnTime = 2.0f;
 	
-	//not public
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FTimerHandle RespawnTimerHandle;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	bool bSecondaryShotCharged = false;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(BlueprintReadOnly)
 	TArray<AActor*> ElectricArray;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
 	TSubclassOf<AActor> Electricity;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TSubclassOf<ATankShot> TankShot;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TSubclassOf<ALightningShot> ElectricityShot;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UParticleSystem> ShotBase;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UParticleSystem> Dead;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UNiagaraSystem> LightningBeam;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UTimelineComponent> Gun1Recoil;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UTimelineComponent> Gun2Recoil;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<UCurveFloat> RecoilCurve;
 	
+	//private variables
 private:
 	bool bHasFiredPrimary = false;
-	
 	bool bHasFiredSecondary = true;
 	
 	bool bHasChargedSecondary = false;
+	bool bSecondaryShotCharged = false;
 	
 	int ArrowTracker = 0;
-	
+	FVector RestartPoint = FVector(0.0f, 0.0f, 0.0f);
 	TArray<TObjectPtr<UArrowComponent>> FiringPoints;
 	
-	FTimerHandle ResetPrimaryFireTimerHandle;
+	FTimerHandle RespawnTimerHandle;
+	FTimerHandle ResetPrimaryFireTimerHandle;	
+	
+	FOnTimelineFloat OnGun1Update;
+	FOnTimelineFloat OnGun2Update;
 	
 	FHitResult OutHit;
 	
-	//functions from blueprint
+	//public functions
 public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void FireProjectile(UArrowComponent* FiringPoint, TSubclassOf<AActor> Projectile);
-	
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void ResetPrimaryFire();
-	
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void FireSecondary();
-	
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void ResetSecondaryFire();
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void Charge();
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void ResetCharge();
-	
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void TankDestroyed(AController* DestroyedInstigator, AActor* DestroyedCauser);
 	
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	UFUNCTION(BlueprintCallable)
 	void Respawn();
 	
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	UFUNCTION(BlueprintCallable)
 	void SetRespawnPoint(bool UsingOwnPlace, FVector RespawnPoint);
 	
-	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
-	void HealthChangedHandler(bool bPosiitve, float newHealth, float healthDelta, float healthRatio);
+	UFUNCTION(BlueprintCallable)
+	void FireProjectile(UArrowComponent* FiringPoint, TSubclassOf<ABaseShot> Projectile);
+	
+	UFUNCTION(BlueprintCallable)
+	void ResetPrimaryFire();
+	
+	UFUNCTION(BlueprintCallable)
+	void ResetSecondaryFire();
+	
+	UFUNCTION(BlueprintCallable)
+	void ResetCharge();
+	
+	UFUNCTION()
+	void HealthChangedHandler(bool bPositive, float newHealth, float healthDelta, float healthRatio);
 	
 	UFUNCTION()
 	void Gun1Tick(float value);
-	
+    	
 	UFUNCTION()
 	void Gun2Tick(float value);
 	
-	FOnTimelineFloat OnGun1Update;
-	FOnTimelineFloat OnGun2Update;
-	
+	//private functions
 private:
-	void FireProjectileFromTurret(TSubclassOf<AActor> Projectile);
+	void FireProjectileFromTurret(TSubclassOf<ABaseShot> Projectile);
 	
 	//public delegates
 public:

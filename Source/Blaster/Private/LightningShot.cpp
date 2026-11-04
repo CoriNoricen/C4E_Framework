@@ -3,6 +3,8 @@
 
 #include "LightningShot.h"
 
+#include "NiagaraComponent.h"
+
 
 // Sets default values
 ALightningShot::ALightningShot()

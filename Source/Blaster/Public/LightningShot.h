@@ -3,9 +3,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "NiagaraComponent.h"
 #include "TankShot.h"
 #include "LightningShot.generated.h"
+
+class UNiagaraComponent;
 
 UCLASS()
 class BLASTER_API ALightningShot : public ABaseShot

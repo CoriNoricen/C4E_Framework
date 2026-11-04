@@ -3,7 +3,11 @@
 
 #include "PoweredConsole.h"
 
+#include "Interactable.h"
+#include "LightningShot.h"
+#include "ViewportInteractionTypes.h"
 #include "Components/RectLightComponent.h"
+#include "Dataflow/DataflowSelection.h"
 #include "Kismet/GameplayStatics.h"
 
 
@@ -29,17 +33,27 @@ void APoweredConsole::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	//StaticMesh->OnComponentBeginOverlap.AddDynamic(this, &APoweredConsole::OnStaticMeshBeginOverlap);
+	StaticMesh->OnComponentBeginOverlap.AddDynamic(this, &APoweredConsole::OnStaticMeshBeginOverlap);
 }
 
 void APoweredConsole::OnStaticMeshBeginOverlap_Implementation(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
-                                                              UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+    UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	//if (UGameplayStatics::IsA<AActor>(OtherActor));
+	if (OtherActor->IsA<ALightningShot>() && !bIsPressed)
+	{
+		ConsolePowerOn();
+		
+		for (AActor* Actor : ActorArray)
+		{
+			IInteractable::Execute_IInteract(Actor, nullptr, bIsPressed);
+		}
+	}
 }
 
 void APoweredConsole::ConsolePowerOn_Implementation()
 {
-	
+	StaticMesh->SetMaterial(0, ConsolePowerMaterial);
+	RectLight->SetLightColor(FLinearColor(0.0f, 1.0f, 0.0f));
+	bIsPressed = true;
 }
 

@@ -22,6 +22,9 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	
+public:
+	virtual void Destroyed() override;
+	
 	//components of body
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
@@ -43,8 +46,6 @@ public:
 	
 	//variables
 private:
-	FTimerHandle KillShotTimerHandle;
-	
 	bool bHasOverlapped = false;
 	
 public:

@@ -3,9 +3,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Engine/RectLight.h"
 #include "GameFramework/Actor.h"
 #include "PoweredConsole.generated.h"
+
+class URectLightComponent;
 
 UCLASS(Abstract)
 class BLASTER_API APoweredConsole : public AActor
@@ -28,15 +29,16 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TObjectPtr<URectLightComponent> RectLight;
 	
-	//variables
-public:
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	//public variables
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	UMaterialInstance* ConsolePowerMaterial;
+	
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly)
+	TArray<AActor*> ActorArray;
+	
+	//private variables
+private:
 	bool bIsPressed = false;
-	
-	// UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	// AActor* ActorArray[4];
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TSubclassOf<AActor> ProjectileCheck;
 	
 public:
