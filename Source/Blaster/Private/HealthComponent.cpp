@@ -24,6 +24,8 @@ void UHealthComponent::ResetHealth_Implementation()
 	CurrentHealth = MaxHealth;
 	bIsDead = false;
 	
+	
+	//broadcast delegate
 	OnHealthModified.Broadcast(false, CurrentHealth, 0.0f, 1.0f);
 }
 
@@ -44,7 +46,6 @@ void UHealthComponent::CheckDeath(AController* instigator, AActor* causer)
 void UHealthComponent::ApplyDamage_Implementation(AActor* DamagedActor, float Damage, const class UDamageType* DamageType, 
 													class AController* InstigatedBy, AActor* DamageCauser)
 {
-	//UE_LOG(LogTemp, Warning, TEXT("ApplyDamage called"));
 	if (IsDead())
 		return;
 

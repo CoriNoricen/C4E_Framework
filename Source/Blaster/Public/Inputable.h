@@ -13,28 +13,25 @@ class UInputable : public UInterface
 	GENERATED_BODY()
 };
 
-/**
- * 
- */
 class BLASTER_API IInputable
 {
 	GENERATED_BODY()
 
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
-	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
+	UFUNCTION(BlueprintNativeEvent, category = "Inputable")
 	void IMove(float inputValue);
 	
-	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
+	UFUNCTION(BlueprintNativeEvent, category = "Inputable")
 	void ITurn(float inputValue);
 	
-	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
+	UFUNCTION(BlueprintNativeEvent, category = "Inputable")
 	void IPrimaryAction(bool bPressed);
 	
-	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
+	UFUNCTION(BlueprintNativeEvent, category = "Inputable")
 	void ISecondaryAction(bool bPressed);
 	
-	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")
+	UFUNCTION(BlueprintNativeEvent, category = "Inputable")
 	void IJump(bool bPressed);
 		
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Inputable")

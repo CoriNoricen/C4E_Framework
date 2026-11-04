@@ -37,11 +37,11 @@ private:
 	
 	//public functions
 public:
-	UFUNCTION(BlueprintPure)
-	float GetCurrentHealth();
-	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void ApplyDamage(AActor* DamagedActor, float Damage, const class UDamageType* DamageType, class AController* InstigatedBy, AActor* DamageCauser);
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void ResetHealth();
 	
 	UFUNCTION(BlueprintCallable)
 	void CheckDeath(AController* instigator, AActor* causer);
@@ -49,10 +49,10 @@ public:
 	UFUNCTION(BlueprintPure)
 	bool IsDead();
 	
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void ResetHealth();
+	UFUNCTION(BlueprintPure)
+	float GetCurrentHealth();
 	
-	//public delegates MAYBE CHANGE ENCAPSULATION
+	//public delegates MAYBE CHANGE ENCAPSULATION TO PROTECTED
 	UPROPERTY(BlueprintAssignable)
 	FHealthModifiedSignature OnHealthModified;
 	

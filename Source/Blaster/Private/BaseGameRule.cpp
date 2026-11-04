@@ -9,11 +9,14 @@ UBaseGameRule::UBaseGameRule() { }
 void UBaseGameRule::CompleteRule_Implementation()
 {
 	bCompleted = true;
+	
+	//broadcast delegate
 	OnRuleCompleted.Broadcast(RuleID, bCompleted);
 }
 
 void UBaseGameRule::InitRule_Implementation(int ID)
 {
+	//set ID
 	RuleID = ID;
 }
 

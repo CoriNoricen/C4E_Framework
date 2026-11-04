@@ -8,7 +8,7 @@
 #include "LightningShot.generated.h"
 
 UCLASS()
-class BLASTER_API ALightningShot : public ATankShot
+class BLASTER_API ALightningShot : public ABaseShot
 {
 	GENERATED_BODY()
 
@@ -17,6 +17,7 @@ public:
 	ALightningShot();
 	
 public:
+	//electricity component
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TObjectPtr<UNiagaraComponent> NiagaraComponent;
 };

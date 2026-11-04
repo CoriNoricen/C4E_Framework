@@ -6,11 +6,6 @@
 #include "UObject/Interface.h"
 #include "Interactable.generated.h"
 
-namespace dna
-{
-	struct Vector3;
-}
-
 // This class does not need to be modified.
 UINTERFACE(Blueprintable)
 class UInteractable : public UInterface
@@ -18,9 +13,6 @@ class UInteractable : public UInterface
 	GENERATED_BODY()
 };
 
-/**
- * 
- */
 class BLASTER_API IInteractable
 {
 	GENERATED_BODY()
@@ -28,8 +20,5 @@ class BLASTER_API IInteractable
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Interactable")
-	void IInteractPawn(APawn* InteractorPawn);
-	
-	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, category = "Interactable")
-	void IInteractBool(bool bIsPressed);
+	void IInteract(APawn* InteractorPawn, bool bIsPressed);
 };
