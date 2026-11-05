@@ -15,6 +15,7 @@ void ATankController::OnForward(const FInputActionInstance& Instance)
 {
 	if (UKismetSystemLibrary::DoesImplementInterface(GetPawn(), UInputable::StaticClass()))
 	{
+		//move forward
 		IInputable::Execute_IMove(GetPawn(), Instance.GetValue().Get<float>());
 	}
 }
@@ -23,6 +24,7 @@ void ATankController::OnTurn(const FInputActionInstance& Instance)
 {
 	if (GetPawn()->Implements<UInputable>())
 	{
+		//turn
 		IInputable::Execute_ITurn(GetPawn(), Instance.GetValue().Get<float>());
 	}
 }
@@ -31,6 +33,7 @@ void ATankController::OnFire(const FInputActionInstance& Instance)
 {
 	if (GetPawn()->GetClass()->ImplementsInterface(UInputable::StaticClass()))
 	{
+		//fire primary
 		IInputable::Execute_IPrimaryAction(GetPawn(), Instance.GetValue().Get<bool>());
 	}
 }
@@ -39,6 +42,7 @@ void ATankController::OnJump(const FInputActionInstance& Instance)
 {
 	if (GetPawn()->GetClass()->ImplementsInterface(UInputable::StaticClass()))
 	{
+		//jump
 		IInputable::Execute_IJump(GetPawn(), Instance.GetValue().Get<bool>());
 	}
 }
@@ -47,6 +51,7 @@ void ATankController::OnVacuum(const FInputActionInstance& Instance)
 {
 	if (GetPawn()->GetClass()->ImplementsInterface(UInputable::StaticClass()))
 	{
+		//fire secondary
 		IInputable::Execute_ISecondaryAction(GetPawn(), Instance.GetValue().Get<bool>());
 	}
 }
@@ -55,12 +60,14 @@ void ATankController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
 	
+	//return if no pawn
 	if (!InPawn)
 	{
 		UE_LOG(LogTemp, Error, TEXT("Nothing to possess, skipping input mapping"));
 		return;
 	}
 	
+	//apply mapping context
 	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
 	{
 		if (MappingContext)
@@ -70,17 +77,19 @@ void ATankController::OnPossess(APawn* InPawn)
 		}
 	}
 	
+	//create mainUI
 	if (MainUI)
 	{
 		MainUIRef = CreateWidget<UMainUIWidget, ATankController*>(this, MainUI.Get());
 		MainUIRef->AddToViewport();
-		if (ATank* tank = Cast<ATank>(InPawn))
+		if (ATank* Tank = Cast<ATank>(InPawn))
 		{
-			TankREF = tank;
-			tank->OnHealthUpdated.AddUniqueDynamic(MainUIRef, &UMainUIWidget::UpdateHealthBar);
+			TankREF = Tank;
+			Tank->OnHealthUpdated.AddUniqueDynamic(MainUIRef, &UMainUIWidget::UpdateHealthBar);
 		}
 	}
 	
+	//allow cursor to be seen
 	SetShowMouseCursor(true);
 }
 
@@ -88,6 +97,7 @@ void ATankController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
 	
+	//bind actions
 	if (UEnhancedInputComponent* PEI = Cast<UEnhancedInputComponent>(InputComponent))
 	{
 		PEI->BindAction(ForwardAction, ETriggerEvent::Triggered, this, &ATankController::OnForward);

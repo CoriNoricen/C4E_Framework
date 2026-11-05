@@ -6,6 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "TargetComponent.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTargetDestroyedSignature);
 
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class BLASTER_API UTargetComponent : public UActorComponent
@@ -20,9 +21,15 @@ protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 	
+	//public variables
 public:
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void OnOwnerDestroyed(AActor* DestroyedActor);
-	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	UPROPERTY(BlueprintCallable, BlueprintAssignable)
+	FTargetDestroyedSignature OnTargetDestroyed;
+	
+	//public functions
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
 	void ActivateTarget();
+	
+	UFUNCTION()
+	void OnOwnerDestroyed(AActor* DestroyedActor);
 };

@@ -7,7 +7,6 @@
 // Sets default values for this component's properties
 UTargetComponent::UTargetComponent()
 {
-	
 }
 
 
@@ -15,18 +14,14 @@ UTargetComponent::UTargetComponent()
 void UTargetComponent::BeginPlay()
 {
 	Super::BeginPlay();
-
-	// ...
 	
+	//bind event
+	GetOwner()->OnDestroyed.AddUniqueDynamic(this, &UTargetComponent::OnOwnerDestroyed);
 }
 
-void UTargetComponent::ActivateTarget_Implementation()
+void UTargetComponent::OnOwnerDestroyed(AActor* DestroyedActor)
 {
-	
-}
-
-void UTargetComponent::OnOwnerDestroyed_Implementation(AActor* DestroyedActor)
-{
-	
+	//call event
+	OnTargetDestroyed.Broadcast();
 }
 
