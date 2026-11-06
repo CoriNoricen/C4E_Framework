@@ -6,6 +6,7 @@
 #include "BaseShot.h"
 #include "TankShot.h"
 #include "LightningShot.h"
+#include "Electricity.h"
 #include "CascadeParticleSystemComponent.h"
 #include "HealthComponent.h"
 #include "NiagaraFunctionLibrary.h"

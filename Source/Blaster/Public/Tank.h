@@ -8,6 +8,7 @@
 #include "GameFramework/Character.h"
 #include "Tank.generated.h"
 
+class AElectricity;
 class ABaseShot;
 class UTimelineComponent;
 class UNiagaraSystem;
@@ -105,7 +106,7 @@ public:
 	TArray<AActor*> ElectricArray;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-	TSubclassOf<AActor> Electricity;
+	TSubclassOf<AElectricity> Electricity;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TSubclassOf<ATankShot> TankShot;

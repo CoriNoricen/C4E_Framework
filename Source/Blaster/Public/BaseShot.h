@@ -45,7 +45,7 @@ public:
 	TObjectPtr<UParticleSystem> ShotHit;
 	
 	//variables
-private:
+protected:
 	bool bHasOverlapped = false;
 	
 public:

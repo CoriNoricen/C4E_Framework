@@ -41,6 +41,7 @@ void ABaseShot::Destroyed()
 void ABaseShot::SphereBeginOverlap_Implementation(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, 
                                                   UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult &SweepResult)
 {
+	
 	//do once
 	if (bHasOverlapped)
 		return;
