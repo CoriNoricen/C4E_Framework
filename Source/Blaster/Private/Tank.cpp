@@ -49,7 +49,7 @@ ATank::ATank()
 	Track01->SetupAttachment(RotTracks);
 	Track01->SetRelativeLocation(FVector(0.0f, 10.0f, -20.0f));
 	
-	Treads = CreateDefaultSubobject<UCascadeParticleSystemComponent>(TEXT("Treads"));
+	Treads = CreateDefaultSubobject<UParticleSystemComponent>(TEXT("Treads"));
 	Treads->SetupAttachment(Track01);
 	Treads->SetComponentTickEnabled(false);
 	
@@ -57,7 +57,7 @@ ATank::ATank()
 	Track02->SetupAttachment(RotTracks);
 	Track02->SetRelativeLocation(FVector(0.0f, -10.0f, -20.0f));
 	
-	Treads1 = CreateDefaultSubobject<UCascadeParticleSystemComponent>(TEXT("Treads1"));
+	Treads1 = CreateDefaultSubobject<UParticleSystemComponent>(TEXT("Treads1"));
 	Treads1->SetupAttachment(Track02);
 	Treads1->SetComponentTickEnabled(false);
 	

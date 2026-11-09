@@ -15,6 +15,7 @@ AWall::AWall()
 	StaticMesh = CreateDefaultSubobject<UStaticMeshComponent>("StaticMesh");
 	
 	BoxComponent = CreateDefaultSubobject<UBoxComponent>("BoxComponent");
+	BoxComponent->SetupAttachment(StaticMesh);
 	BoxComponent->SetRelativeLocation(FVector(0.0f, 0.0f, 80.0f));
 	BoxComponent->SetBoxExtent(FVector(50.0f, 50.0f, 30.0f));
 	BoxComponent->SetVisibility(false);

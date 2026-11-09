@@ -59,15 +59,11 @@ public:
 	UPROPERTY(EDitDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UParticleSystem> EnemyDeath;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	float MaxHealth;
-	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	float FireRate;
 	
 	//private variables
 private:
-	float CurrentHealth;
 	FTimerHandle FireTimerHandle;
 	
 	//public functions
@@ -84,8 +80,7 @@ public:
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	float TurretFire(AActor* EnemyTarget);
-	//virtual float ABaseEnemyTurret::TurretFire_Implementation(ATank* Target);
+	void TurretFire(AActor* EnemyTarget);
 	
 	//private functions
 	void Fire();

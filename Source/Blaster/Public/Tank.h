@@ -63,13 +63,13 @@ public:
 	TObjectPtr<UStaticMeshComponent> Track01;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UCascadeParticleSystemComponent> Treads;
+	TObjectPtr<UParticleSystemComponent> Treads;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TObjectPtr<UStaticMeshComponent> Track02;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UCascadeParticleSystemComponent> Treads1;
+	TObjectPtr<UParticleSystemComponent> Treads1;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TObjectPtr<UStaticMeshComponent> TCore01;

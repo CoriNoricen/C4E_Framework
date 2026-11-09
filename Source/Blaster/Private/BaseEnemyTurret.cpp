@@ -15,6 +15,9 @@
 // Sets default values
 ABaseEnemyTurret::ABaseEnemyTurret()
 {
+	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+	
 	BoxComponent = CreateDefaultSubobject<UBoxComponent>("BoxComponent");
 	BoxComponent->SetWorldScale3D(FVector(2.5f, 2.5f, 2.5f));
 	BoxComponent->SetBoxExtent(FVector(15.0f, 15.0f, 30.0f));
@@ -40,9 +43,6 @@ ABaseEnemyTurret::ABaseEnemyTurret()
 	//assign events
 	Radius->OnComponentBeginOverlap.AddUniqueDynamic(this, &ABaseEnemyTurret::BeginOverlap);
 	Radius->OnComponentEndOverlap.AddUniqueDynamic(this, &ABaseEnemyTurret::EndOverlap);
-	
-	//set health
-	CurrentHealth = MaxHealth;
 }
 
 // Called when the game starts or when spawned
@@ -58,7 +58,6 @@ void ABaseEnemyTurret::BeginPlay()
 // Called every frame
 void ABaseEnemyTurret::Tick(float DeltaTime)
 {
-	//not running maybe?
 	Super::Tick(DeltaTime);
 	
 	if (!TankREF)
@@ -100,11 +99,12 @@ void ABaseEnemyTurret::EndOverlap(UPrimitiveComponent* OverlappedComponent, AAct
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
 	UKismetSystemLibrary::K2_ClearAndInvalidateTimerHandle(this, FireTimerHandle);
+	TankREF = nullptr;
 }
 
-float ABaseEnemyTurret::TurretFire_Implementation(AActor* EnemyTarget)
+void ABaseEnemyTurret::TurretFire_Implementation(AActor* EnemyTarget)
 {
-	return -1;
+
 }
 
 void ABaseEnemyTurret::Fire()
