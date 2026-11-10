@@ -56,6 +56,8 @@ void UEncounterManagerSubsystem::AddLevelEncounterActor(int EncounterID, TObject
 	}
 	Encounter->EncounterActors.Add(Actor);
 	Encounter->EncounterTargetComponents.Add(TargetComponent);
+	
+	MapEncounters[EncounterID] = Encounter;
 }
 
 void UEncounterManagerSubsystem::AddLevelEncounterInteractor(int EncounterID, TObjectPtr<AActor> Actor, bool bStartInteractor)
@@ -73,6 +75,8 @@ void UEncounterManagerSubsystem::AddLevelEncounterInteractor(int EncounterID, TO
 		Encounter->StartInteractors.Add(Actor);
 	else
 		Encounter->EndInteractors.Add(Actor);
+	
+	MapEncounters[EncounterID] = Encounter;
 }
 
 void UEncounterManagerSubsystem::BeginPlayComplete()
@@ -117,8 +121,7 @@ void UEncounterManagerSubsystem::ActivateEncounter(int EncounterID)
 		}
 	}
 	
-	//activate every enemy ENCOUNTER IS NULLPTR HERE
-	//CHANGE TO SET ENCOUNTER BACK TO POSITION ON DECLARATION
+	//activate every enemy
 	TObjectPtr<FEncounter> Encounter = MapEncounters[TargetEncounter];
 	for (TObjectPtr<UTargetComponent> TargetComponent : Encounter->EncounterTargetComponents)
 	{

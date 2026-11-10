@@ -38,16 +38,16 @@ public:
 	void OnTargetDestroyed();
 	
 	//public delegates
-	UPROPERTY()
+	UPROPERTY(BlueprintAssignable)
 	FEncounterStartedSignature OnEncounterStarted;
 	
-	UPROPERTY()
+	UPROPERTY(BlueprintAssignable)
 	FTargetCountUpdatedSignature OnTargetCountUpdated;
 	
-	UPROPERTY()
+	UPROPERTY(BlueprintAssignable)
 	FEncounterEndedSignature OnEncounterEnded;
 	
-	UPROPERTY()
+	UPROPERTY(BlueprintAssignable)
 	FEncountersCompletedSignature OnEncountersCompleted;
 	
 	//private functions

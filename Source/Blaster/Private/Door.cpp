@@ -92,7 +92,7 @@ void ADoor::DoorMovingTick(float value)
 	RootComponent->SetRelativeLocation(UKismetMathLibrary::VLerp(DoorClosedPosition, DoorClosedPosition + DoorOpenOffset, value));
 }
 
-void ADoor::IInteract(APawn* InteractorPawn, bool bIsPressed)
+void ADoor::IInteract_Implementation(APawn* InteractorPawn, bool bIsPressed)
 {
 	DoorNumChange(bIsPressed);
 }

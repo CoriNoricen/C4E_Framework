@@ -77,7 +77,7 @@ public:
 	UFUNCTION()
 	void DoorMovingTick(float value);
 	
-	//private functions
-private:
-	void IInteract(APawn* InteractorPawn, bool bIsPressed);
+	//inheritance
+	UFUNCTION()
+	virtual void IInteract_Implementation(APawn* InteractorPawn, bool bIsPressed) override;
 };
