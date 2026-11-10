@@ -6,11 +6,70 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "EncounterManagerSubsystem.generated.h"
 
-/**
- * 
- */
+class UTargetComponent;
+struct FEncounter;
+class ATriggerBox;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEncounterStartedSignature, int, TotalTargets);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTargetCountUpdatedSignature, int, TargetCount);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FEncounterEndedSignature);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FEncountersCompletedSignature);
+
 UCLASS()
 class BLASTER_API UEncounterManagerSubsystem : public UWorldSubsystem
 {
 	GENERATED_BODY()
+	
+	//public functions
+public:
+	// Initialise instance
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	// Deinitialise instance
+	virtual void Deinitialize() override;
+	
+	void AddEncounterTrigger(int EncounterID, ATriggerBox* TriggerBox);
+	void AddLevelEncounterActor(int EncounterID, AActor* Actor, TObjectPtr<UTargetComponent> TargetComponent);
+	void AddLevelEncounterInteractor(int EncounterID, AActor* Actor, bool bStartInteractor);
+	
+	UFUNCTION()
+	void OnEncounterTriggered(AActor* OverlappedActor, AActor* OtherActor);
+	
+	UFUNCTION()
+	void OnTargetDestroyed();
+	
+	//public delegates
+	UPROPERTY()
+	FEncounterStartedSignature OnEncounterStarted;
+	
+	UPROPERTY()
+	FTargetCountUpdatedSignature OnTargetCountUpdated;
+	
+	UPROPERTY()
+	FEncounterEndedSignature OnEncounterEnded;
+	
+	UPROPERTY()
+	FEncountersCompletedSignature OnEncountersCompleted;
+	
+	//private functions
+private:
+	void BeginPlayComplete();
+	
+	void ActivateEncounter(int EncounterID);
+	void EncounterCompleted();
+	
+	void EnableTarget(AActor* TargetActor);
+	void DisableTarget(AActor* TargetActor);
+	
+	//private variables
+private:
+	friend class FSubsystemCollectionBase;
+	FSubsystemCollectionBase* InternalOwningSubsystem;
+	
+	TMap<int, TArray<FEncounter*>> MapEncounters;
+	TMap<int, TArray<ATriggerBox*>> EncounterTriggers;
+	
+	int CurrentTargetCount = 0;
+	TArray<int> CompletedEncounters;
+	
+	int TargetEncounter;
 };
