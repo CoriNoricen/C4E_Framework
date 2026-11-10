@@ -117,7 +117,8 @@ void UEncounterManagerSubsystem::ActivateEncounter(int EncounterID)
 		}
 	}
 	
-	//activate every enemy
+	//activate every enemy ENCOUNTER IS NULLPTR HERE
+	//CHANGE TO SET ENCOUNTER BACK TO POSITION ON DECLARATION
 	TObjectPtr<FEncounter> Encounter = MapEncounters[TargetEncounter];
 	for (TObjectPtr<UTargetComponent> TargetComponent : Encounter->EncounterTargetComponents)
 	{

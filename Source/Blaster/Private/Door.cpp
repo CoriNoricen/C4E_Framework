@@ -3,6 +3,7 @@
 
 #include "Door.h"
 
+#include "EncounterManagerSubsystem.h"
 #include "Components/RectLightComponent.h"
 #include "Components/TimelineComponent.h"
 #include "Kismet/KismetMathLibrary.h"
@@ -13,10 +14,12 @@ ADoor::ADoor()
 {
 	DoorMesh = CreateDefaultSubobject<UStaticMeshComponent>("DoorMesh");
 	DoorMesh->SetWorldScale3D(FVector(0.85f, 2, 3));
+	RootComponent = DoorMesh;
 	
 	DoorLightOne = CreateDefaultSubobject<URectLightComponent>("DoorLightOne");
-	DoorLightOne->SetWorldLocation(FVector(45, 0, 0));
-	DoorLightOne->SetWorldRotation(FRotator(0.0f, 180.0f, 0.0f));
+	DoorLightOne->SetupAttachment(DoorMesh);
+	DoorLightOne->SetRelativeLocation(FVector(55, 0, 0));
+	DoorLightOne->SetRelativeRotation(FRotator(0.0f, 180.0f, 0.0f));
 	DoorLightOne->Intensity = 2000;
 	DoorLightOne->SetIntensityUnits(ELightUnits::Unitless);
 	DoorLightOne->SetLightColor(FColor(255, 200, 55));
@@ -24,7 +27,8 @@ ADoor::ADoor()
 	DoorLightOne->SetSourceHeight(250);
 	
 	DoorLightTwo = CreateDefaultSubobject<URectLightComponent>("DoorLightTwo");
-	DoorLightTwo->SetWorldLocation(FVector(-45, 0, 0));
+	DoorLightTwo->SetupAttachment(DoorMesh);
+	DoorLightTwo->SetRelativeLocation(FVector(-55, 0, 0));
 	DoorLightTwo->Intensity = 2000;
 	DoorLightTwo->SetIntensityUnits(ELightUnits::Unitless);
 	DoorLightTwo->SetLightColor(FColor(255, 200, 55));
@@ -43,8 +47,15 @@ void ADoor::BeginPlay()
 	//set up recoil
 	if (DoorCurve)
 	{
-		OnDoorMoving.BindDynamic(this, &ADoor::DoorMoving);
-		//OnDoorMoving->AddInterpFloat(DoorCurve, DoorMoving);
+		OnDoorMoving.BindDynamic(this, &ADoor::DoorMovingTick);
+		DoorTimeline->AddInterpFloat(DoorCurve, OnDoorMoving);
+	}
+	
+	//add to encounter manager
+	if (UWorld* World = GetWorld())
+	{
+		UEncounterManagerSubsystem* SubSystem = World->GetSubsystem<UEncounterManagerSubsystem>();
+		SubSystem->AddLevelEncounterInteractor(EncounterID, this, bEncounterAtStart);
 	}
 }
 
@@ -66,14 +77,19 @@ void ADoor::DoorNumChange(bool bIsIncreasing)
 
 void ADoor::OpenDoor_Implementation()
 {
+	DoorTimeline->PlayFromStart();
+	bIsOpen = true;
 }
 
 void ADoor::CloseDoor_Implementation()
 {
+	DoorTimeline->Reverse();
+	bIsOpen = false;
 }
 
-void ADoor::DoorMoving(float value)
+void ADoor::DoorMovingTick(float value)
 {
+	RootComponent->SetRelativeLocation(UKismetMathLibrary::VLerp(DoorClosedPosition, DoorClosedPosition + DoorOpenOffset, value));
 }
 
 void ADoor::IInteract(APawn* InteractorPawn, bool bIsPressed)

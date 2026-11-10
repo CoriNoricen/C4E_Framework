@@ -49,6 +49,12 @@ public:
 	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<UCurveFloat> DoorCurve;
 	
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly)
+	int EncounterID = -1;
+	
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly)
+	bool bEncounterAtStart = false;
+	
 	//private variables
 private:
 	FVector DoorClosedPosition;
@@ -69,7 +75,7 @@ public:
 	void CloseDoor();
 	
 	UFUNCTION()
-	void DoorMoving(float value);
+	void DoorMovingTick(float value);
 	
 	//private functions
 private:
