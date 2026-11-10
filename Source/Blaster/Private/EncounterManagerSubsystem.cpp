@@ -7,42 +7,72 @@
 #include "Inputable.h"
 #include "Interactable.h"
 #include "TargetComponent.h"
+#include "DynamicMesh/DynamicMesh3.h"
 #include "Engine/TriggerBox.h"
 #include "Kismet/KismetSystemLibrary.h"
 
 void UEncounterManagerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
+	
+	//play once begin play finishes
 	GetWorld()->OnWorldBeginPlay.AddUObject(this, &UEncounterManagerSubsystem::BeginPlayComplete);
 }
 
 void UEncounterManagerSubsystem::Deinitialize()
 {
 	Super::Deinitialize();
+	
+	//deinitialise everything
 	TArray<int> EncounterKeys;
 	MapEncounters.GetKeys(EncounterKeys);
 	for (int EncounterKey : EncounterKeys)
 	{
-		MapEncounters[EncounterKey].Empty();
+		//delete
 	}
 }
 
-void UEncounterManagerSubsystem::AddEncounterTrigger(int EncounterID, ATriggerBox* TriggerBox)
+void UEncounterManagerSubsystem::AddEncounterTrigger(int EncounterID, TObjectPtr<ATriggerBox> TriggerBox)
 {
 	//ensure valid box
 	if (EncounterID < 0)
 		return;
 	
+	//add trigger and bind to overlap
 	EncounterTriggers.FindOrAdd(EncounterID).Add(TriggerBox);
 	TriggerBox->OnActorBeginOverlap.AddUniqueDynamic(this, &UEncounterManagerSubsystem::OnEncounterTriggered);
 }
 
-void UEncounterManagerSubsystem::AddLevelEncounterActor(int EncounterID, AActor* Actor, TObjectPtr<UTargetComponent> TargetComponent)
+void UEncounterManagerSubsystem::AddLevelEncounterActor(int EncounterID, TObjectPtr<AActor> Actor, TObjectPtr<UTargetComponent> TargetComponent)
 {
+	//ensure valid box
+	if (EncounterID < 0)
+		return;
+	
+	TObjectPtr<FEncounter> Encounter = MapEncounters.FindOrAdd(EncounterID);
+	if (!Encounter)
+	{
+		Encounter = new FEncounter();
+	}
+	Encounter->EncounterActors.Add(Actor);
+	Encounter->EncounterTargetComponents.Add(TargetComponent);
 }
 
-void UEncounterManagerSubsystem::AddLevelEncounterInteractor(int EncounterID, AActor* Actor, bool bStartInteractor)
+void UEncounterManagerSubsystem::AddLevelEncounterInteractor(int EncounterID, TObjectPtr<AActor> Actor, bool bStartInteractor)
 {
+	//ensure valid box
+	if (EncounterID < 0)
+		return;
+	
+	TObjectPtr<FEncounter> Encounter = MapEncounters.FindOrAdd(EncounterID);
+	if (!Encounter)
+	{
+		Encounter = new FEncounter();
+	}
+	if (bStartInteractor)
+		Encounter->StartInteractors.Add(Actor);
+	else
+		Encounter->EndInteractors.Add(Actor);
 }
 
 void UEncounterManagerSubsystem::BeginPlayComplete()
@@ -53,10 +83,10 @@ void UEncounterManagerSubsystem::OnEncounterTriggered(AActor* OverlappedActor, A
 {
 	TArray<int> TriggerKeys;
 	EncounterTriggers.GetKeys(TriggerKeys);
-	
+	//activate the encounter based on which trigger was activated
 	for (int TriggerKey : TriggerKeys)
 	{
-		for (ATriggerBox* TriggerBox : EncounterTriggers.Find(TriggerKey))
+		for (TObjectPtr<ATriggerBox> TriggerBox : EncounterTriggers[TriggerKey])
 		{
 			if (TriggerBox == OverlappedActor)
 			{
@@ -71,7 +101,11 @@ void UEncounterManagerSubsystem::ActivateEncounter(int EncounterID)
 {
 	if (CompletedEncounters.Contains(EncounterID))
 		return;
+		
+	if (EncounterID < 0)
+		return;
 	
+	//find target encounter
 	TArray<int> EncounterKeys;
 	MapEncounters.GetKeys(EncounterKeys);
 	for (int EncounterKey : EncounterKeys)
@@ -83,48 +117,49 @@ void UEncounterManagerSubsystem::ActivateEncounter(int EncounterID)
 		}
 	}
 	
-	if (TargetEncounter < 0)
-		return;
-	
-	for (FEncounter Encounter : MapEncounters.Find(TargetEncounter))
+	//activate every enemy
+	TObjectPtr<FEncounter> Encounter = MapEncounters[TargetEncounter];
+	for (TObjectPtr<UTargetComponent> TargetComponent : Encounter->EncounterTargetComponents)
 	{
-		for (TObjectPtr<UTargetComponent> TargetComponent : Encounter.EncounterTargetComponents)
-		{
-			TargetComponent->OnTargetDestroyed.AddUniqueDynamic(this, &UEncounterManagerSubsystem::OnTargetDestroyed);
-			CurrentTargetCount++;
-			TargetComponent->ActivateTarget();
-		}
+		TargetComponent->OnTargetDestroyed.AddUniqueDynamic(this, &UEncounterManagerSubsystem::OnTargetDestroyed);
+		CurrentTargetCount++;
+		TargetComponent->ActivateTarget();
 	}
 	
+	//broadcast encounter started
 	OnEncounterStarted.Broadcast(CurrentTargetCount);
 	
-	for (FEncounter Encounter : EncounterTriggers.Find(TargetEncounter))
-		for (AActor* Actor : Encounter.StartInteractors)
-			IInteractable::Execute_IInteract(Actor, nullptr, true);
+	//start interactors activated
+	for (TObjectPtr<AActor> Actor : Encounter->StartInteractors)
+		IInteractable::Execute_IInteract(Actor, nullptr, true);
 }
 
 void UEncounterManagerSubsystem::EncounterCompleted()
 {
+	//add to completed encounters
 	CurrentTargetCount = 0;
 	CompletedEncounters.Add(TargetEncounter);
 	
+	//broadcast that encounter has ended
 	OnEncounterEnded.Broadcast();
 	
-	for (FEncounter Encounter : EncounterTriggers.Find(TargetEncounter))
-		for (AActor* Actor : Encounter.EndInteractors)
-			IInteractable::Execute_IInteract(Actor, nullptr, true);
+	//trigger end interactions
+	TObjectPtr<FEncounter> Encounter = MapEncounters[TargetEncounter];
+	for (TObjectPtr<AActor> Actor : Encounter->EndInteractors)
+		IInteractable::Execute_IInteract(Actor, nullptr, true);
 	
+	//check if all have been completed
 	if (MapEncounters.Num() == CompletedEncounters.Num())
 		OnEncountersCompleted.Broadcast();
 }
 
-void UEncounterManagerSubsystem::EnableTarget(AActor* TargetActor)
+void UEncounterManagerSubsystem::EnableTarget(TObjectPtr<AActor> TargetActor)
 {
 	TargetActor->SetActorTickEnabled(true);
 	TargetActor->SetActorHiddenInGame(false);
 }
 
-void UEncounterManagerSubsystem::DisableTarget(AActor* TargetActor)
+void UEncounterManagerSubsystem::DisableTarget(TObjectPtr<AActor> TargetActor)
 {	
 	TargetActor->SetActorTickEnabled(false);
 	TargetActor->SetActorHiddenInGame(true);
@@ -132,6 +167,7 @@ void UEncounterManagerSubsystem::DisableTarget(AActor* TargetActor)
 
 void UEncounterManagerSubsystem::OnTargetDestroyed()
 {
+	//update encounter targets
 	CurrentTargetCount--;
 	if (CurrentTargetCount <= 0)
 		EncounterCompleted();

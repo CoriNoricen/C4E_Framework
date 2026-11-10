@@ -6,7 +6,9 @@
 #include "Engine/TriggerBox.h"
 #include "BoxTrigger.generated.h"
 
-UCLASS()
+class UInputable;
+
+UCLASS(Abstract)
 class BLASTER_API ABoxTrigger : public ATriggerBox
 {
 	GENERATED_BODY()
@@ -18,8 +20,21 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-
+	
+	//public variables
 public:
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly)
+	int EncounterID = -1;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TSubclassOf<UInputable> InputableInterface;
+	
+	//private variables
+private:
+	bool bHasOverlapped = false;
+	
+	//public functions
+public:
+	UFUNCTION()
+	void OnEncounterTriggered(AActor* OverlappedActor, AActor* OtherActor);
 };

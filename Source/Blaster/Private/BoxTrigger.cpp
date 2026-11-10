@@ -3,6 +3,10 @@
 
 #include "BoxTrigger.h"
 
+#include "EncounterManagerSubsystem.h"
+#include "Kismet/GameplayStatics.h"
+#include "Inputable.h"
+
 
 // Sets default values
 ABoxTrigger::ABoxTrigger()
@@ -16,11 +20,27 @@ void ABoxTrigger::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	this->OnActorBeginOverlap.AddUniqueDynamic(this, &ABoxTrigger::OnEncounterTriggered);
+	
+	//add to encounter manager
+	if (UWorld* World = GetWorld())
+	{
+		UEncounterManagerSubsystem* SubSystem = World->GetSubsystem<UEncounterManagerSubsystem>();
+		SubSystem->AddEncounterTrigger(EncounterID, this);
+	}
 }
 
-// Called every frame
-void ABoxTrigger::Tick(float DeltaTime)
+void ABoxTrigger::OnEncounterTriggered(AActor* OverlappedActor, AActor* OtherActor)
 {
-	Super::Tick(DeltaTime);
+	//less computational power so goes first
+	if (bHasOverlapped)
+ 		return;
+	
+	if (!UKismetSystemLibrary::DoesImplementInterface(OtherActor, UInputable::StaticClass()))
+		return;
+	
+	//update respawn
+	bHasOverlapped = true;
+	IInputable::Execute_IUpdateRespawn(OtherActor, OverlappedActor->GetActorLocation());
 }
 

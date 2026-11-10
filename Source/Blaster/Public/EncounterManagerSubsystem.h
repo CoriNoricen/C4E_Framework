@@ -27,9 +27,9 @@ public:
 	// Deinitialise instance
 	virtual void Deinitialize() override;
 	
-	void AddEncounterTrigger(int EncounterID, ATriggerBox* TriggerBox);
-	void AddLevelEncounterActor(int EncounterID, AActor* Actor, TObjectPtr<UTargetComponent> TargetComponent);
-	void AddLevelEncounterInteractor(int EncounterID, AActor* Actor, bool bStartInteractor);
+	void AddEncounterTrigger(int EncounterID, TObjectPtr<ATriggerBox> TriggerBox);
+	void AddLevelEncounterActor(int EncounterID, TObjectPtr<AActor> Actor, TObjectPtr<UTargetComponent> TargetComponent);
+	void AddLevelEncounterInteractor(int EncounterID, TObjectPtr<AActor> Actor, bool bStartInteractor);
 	
 	UFUNCTION()
 	void OnEncounterTriggered(AActor* OverlappedActor, AActor* OtherActor);
@@ -57,16 +57,16 @@ private:
 	void ActivateEncounter(int EncounterID);
 	void EncounterCompleted();
 	
-	void EnableTarget(AActor* TargetActor);
-	void DisableTarget(AActor* TargetActor);
+	void EnableTarget(TObjectPtr<AActor> TargetActor);
+	void DisableTarget(TObjectPtr<AActor> TargetActor);
 	
 	//private variables
 private:
 	friend class FSubsystemCollectionBase;
 	FSubsystemCollectionBase* InternalOwningSubsystem;
 	
-	TMap<int, TArray<FEncounter*>> MapEncounters;
-	TMap<int, TArray<ATriggerBox*>> EncounterTriggers;
+	TMap<int, TObjectPtr<FEncounter>> MapEncounters;
+	TMap<int, TArray<TObjectPtr<ATriggerBox>>> EncounterTriggers;
 	
 	int CurrentTargetCount = 0;
 	TArray<int> CompletedEncounters;

@@ -3,6 +3,7 @@
 
 #include "BaseEnemyTurret.h"
 
+#include "EncounterManagerSubsystem.h"
 #include "HealthComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/SphereComponent.h"
@@ -10,7 +11,6 @@
 #include "TargetComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
-
 
 // Sets default values
 ABaseEnemyTurret::ABaseEnemyTurret()
@@ -53,6 +53,12 @@ void ABaseEnemyTurret::BeginPlay()
 	//sort health
 	Health->ResetHealth();
 	Health->OnDeath.AddUniqueDynamic(this, &ABaseEnemyTurret::TurretDestroyed);
+	
+	if (UWorld* World = GetWorld())
+	{
+		UEncounterManagerSubsystem* SubSystem = World->GetSubsystem<UEncounterManagerSubsystem>();
+		SubSystem->AddLevelEncounterActor(EncounterID, this, Target);
+	}
 }
 
 // Called every frame

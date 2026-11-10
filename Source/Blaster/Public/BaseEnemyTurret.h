@@ -62,6 +62,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	float FireRate;
 	
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly)
+	int EncounterID = -1;
+	
 	//private variables
 private:
 	FTimerHandle FireTimerHandle;
