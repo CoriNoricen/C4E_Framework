@@ -40,6 +40,8 @@ ABaseEnemyTurret::ABaseEnemyTurret()
 	Health = CreateDefaultSubobject<UHealthComponent>("Health");
 	Target = CreateDefaultSubobject<UTargetComponent>("Target");
 	
+	GunShakeTimeline = CreateDefaultSubobject<UTimelineComponent>(TEXT("Gun Shake Timeline"));
+	
 	//assign events
 	Radius->OnComponentBeginOverlap.AddUniqueDynamic(this, &ABaseEnemyTurret::BeginOverlap);
 	Radius->OnComponentEndOverlap.AddUniqueDynamic(this, &ABaseEnemyTurret::EndOverlap);
@@ -53,6 +55,13 @@ void ABaseEnemyTurret::BeginPlay()
 	//sort health
 	Health->ResetHealth();
 	Health->OnDeath.AddUniqueDynamic(this, &ABaseEnemyTurret::TurretDestroyed);
+	
+	//set up recoil
+	if (GunShakeCurve)
+	{
+		OnGunShaking.BindDynamic(this, &ABaseEnemyTurret::GunShakingTick);
+		GunShakeTimeline->AddInterpFloat(GunShakeCurve, OnGunShaking);
+	}
 	
 	if (UWorld* World = GetWorld())
 	{
@@ -109,6 +118,11 @@ void ABaseEnemyTurret::EndOverlap(UPrimitiveComponent* OverlappedComponent, AAct
 }
 
 void ABaseEnemyTurret::GunShake_Implementation()
+{
+	//To be overridden in children
+}
+
+void ABaseEnemyTurret::GunShakingTick_Implementation(float value)
 {
 	//To be overridden in children
 }

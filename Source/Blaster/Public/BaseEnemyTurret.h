@@ -3,9 +3,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Components/TimelineComponent.h"
 #include "GameFramework/Actor.h"
 #include "BaseEnemyTurret.generated.h"
 
+class UTimelineComponent;
 class UCascadeParticleSystemComponent;
 class ATank;
 class UTargetComponent;
@@ -65,9 +67,16 @@ public:
 	UPROPERTY(EditInstanceOnly, BlueprintReadOnly)
 	int EncounterID = -1;
 	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TObjectPtr<UTimelineComponent> GunShakeTimeline;
+	
+	UPROPERTY(EditDefaultsOnly)
+	TObjectPtr<UCurveFloat> GunShakeCurve;
+	
 	//private variables
 private:
 	FTimerHandle FireTimerHandle;
+	FOnTimelineFloat OnGunShaking;
 	
 	//public functions
 public:
@@ -87,6 +96,9 @@ public:
 	
 	UFUNCTION(BlueprintImplementableEvent)
 	void TurretFireVFX(AActor* EnemyTarget);
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void GunShakingTick(float value);
 	
 	//private functions
 protected:

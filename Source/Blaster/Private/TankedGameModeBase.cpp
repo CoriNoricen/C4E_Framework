@@ -33,8 +33,6 @@ void ATankedGameModeBase::BeginPlay()
 void ATankedGameModeBase::RegisterGameRules_Implementation()
 {
 	//TO BE OVERRIDDEN
-	//tried assigning variables in class defaults but children cannot find values
-	//parent only finds it in reduced editor (not full blueprint editor)
 }
 
 bool ATankedGameModeBase::CheckRules(int RuleID, bool Successful) const
