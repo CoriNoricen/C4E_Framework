@@ -102,5 +102,5 @@ public:
 	
 	//private functions
 protected:
-	void Fire();
+	virtual void Fire();
 };
