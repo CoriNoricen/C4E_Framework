@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "TankController.generated.h"
 
+class UInputDA;
 struct FInputActionInstance;
 class UInputAction;
 class UInputMappingContext;
@@ -23,19 +24,7 @@ public:
 	TObjectPtr<UInputMappingContext> MappingContext;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, category = Input)
-	TObjectPtr<UInputAction> ForwardAction;
-	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, category = Input)
-	TObjectPtr<UInputAction> TurnAction;
-	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, category = Input)
-	TObjectPtr<UInputAction> FireAction;
-	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, category = Input)
-	TObjectPtr<UInputAction> JumpAction;
-	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, category = Input)
-	TObjectPtr<UInputAction> VacuumAction;
+	TObjectPtr<UInputDA> InputActions;
 	
 	//public variables
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, category = UserInterface)

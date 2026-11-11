@@ -13,20 +13,12 @@ struct FEncounter
 	GENERATED_BODY()
 	
 public:
-	//encounter number NOT NEEDED?
-	UPROPERTY(EditInstanceOnly, BlueprintReadOnly)
-	int EncounterID;
-	
 	//enemies to kill before encounter ends
 	UPROPERTY(EditInstanceOnly, BlueprintReadOnly)
 	TArray<AActor*> EncounterActors;
 	
 	UPROPERTY(EditInstanceOnly, BlueprintReadOnly)
 	TArray<TObjectPtr<UTargetComponent>> EncounterTargetComponents;
-	
-	//NOT NEEDED?
-	UPROPERTY(EditInstanceOnly, BlueprintReadOnly)
-	bool bStartSpawned;
 	
 	//triggered at start
 	UPROPERTY(EditInstanceOnly, BlueprintReadOnly)

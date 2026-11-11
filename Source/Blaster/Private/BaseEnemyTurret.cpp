@@ -108,13 +108,15 @@ void ABaseEnemyTurret::EndOverlap(UPrimitiveComponent* OverlappedComponent, AAct
 	TankREF = nullptr;
 }
 
-void ABaseEnemyTurret::TurretFire_Implementation(AActor* EnemyTarget)
+void ABaseEnemyTurret::GunShake_Implementation()
 {
-
+	//To be overridden in children
 }
 
 void ABaseEnemyTurret::Fire()
 {
-	TurretFire(TankREF);
+	//Put additional functionality in children here
+	TurretFireVFX(TankREF);
+	GunShake();
 }
 

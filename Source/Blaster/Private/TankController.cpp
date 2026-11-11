@@ -6,6 +6,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Inputable.h"
+#include "InputDA.h"
 #include "MainUIWidget.h"
 #include "Tank.h"
 #include "Blueprint/UserWidget.h"
@@ -100,10 +101,10 @@ void ATankController::SetupInputComponent()
 	//bind actions
 	if (UEnhancedInputComponent* PEI = Cast<UEnhancedInputComponent>(InputComponent))
 	{
-		PEI->BindAction(ForwardAction, ETriggerEvent::Triggered, this, &ATankController::OnForward);
-		PEI->BindAction(TurnAction, ETriggerEvent::Triggered, this, &ATankController::OnTurn);
-		PEI->BindAction(FireAction, ETriggerEvent::Triggered, this, &ATankController::OnFire);
-		PEI->BindAction(JumpAction, ETriggerEvent::Started, this, &ATankController::OnJump);
-		PEI->BindAction(VacuumAction, ETriggerEvent::Started, this, &ATankController::OnVacuum);
+		PEI->BindAction(InputActions->ForwardAction.LoadSynchronous(), ETriggerEvent::Triggered, this, &ATankController::OnForward);
+		PEI->BindAction(InputActions->TurnAction.LoadSynchronous(), ETriggerEvent::Triggered, this, &ATankController::OnTurn);
+		PEI->BindAction(InputActions->FireAction.LoadSynchronous(), ETriggerEvent::Triggered, this, &ATankController::OnFire);
+		PEI->BindAction(InputActions->JumpAction.LoadSynchronous(), ETriggerEvent::Started, this, &ATankController::OnJump);
+		PEI->BindAction(InputActions->VacuumAction.LoadSynchronous(), ETriggerEvent::Started, this, &ATankController::OnVacuum);
 	}
 }

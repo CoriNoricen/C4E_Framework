@@ -23,12 +23,20 @@ void UEncounterManagerSubsystem::Deinitialize()
 {
 	Super::Deinitialize();
 	
-	//deinitialise everything
+	//deinitialise encounters
 	TArray<int> EncounterKeys;
 	MapEncounters.GetKeys(EncounterKeys);
 	for (int EncounterKey : EncounterKeys)
 	{
-		//delete
+		MapEncounters.Remove(EncounterKey);
+	}
+	
+	//deinitialise triggers
+	TArray<int> EncounterTriggerKeys;
+	EncounterTriggers.GetKeys(EncounterTriggerKeys);
+	for (int EncounterKey : EncounterTriggerKeys)
+	{
+		EncounterTriggers.Remove(EncounterKey);
 	}
 }
 

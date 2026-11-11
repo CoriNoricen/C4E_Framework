@@ -83,8 +83,12 @@ public:
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 	
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	void TurretFire(AActor* EnemyTarget);
+	void GunShake();
+	
+	UFUNCTION(BlueprintImplementableEvent)
+	void TurretFireVFX(AActor* EnemyTarget);
 	
 	//private functions
+protected:
 	void Fire();
 };
