@@ -43,6 +43,9 @@ public:
 	
 	//public variables
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TSubclassOf<ARocketShot> RocketProjectile;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<UTimelineComponent> RocketTimeline;
 	
 	UPROPERTY(EditDefaultsOnly)

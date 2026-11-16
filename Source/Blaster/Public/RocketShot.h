@@ -20,7 +20,7 @@ public:
 	//components of body
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UCascadeParticleSystemComponent> RocketBase;
+	TObjectPtr<UParticleSystemComponent> RocketBase;
 	
 	virtual void SphereBeginOverlap_Implementation(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, 
 		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult &SweepResult) override;

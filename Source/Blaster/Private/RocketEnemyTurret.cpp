@@ -67,7 +67,7 @@ void ARocketEnemyTurret::GunShake_Implementation()
 {
 	Super::GunShake_Implementation();
 	
-	//GunShakeTimeline->PlayFromStart();
+	GunShakeTimeline->PlayFromStart();
 	
 	//set static mesh variable for tick
 	if (bPoint)
@@ -75,7 +75,7 @@ void ARocketEnemyTurret::GunShake_Implementation()
 	else
 		StaticMeshRocketCurve = StaticMesh2;
 		
-	//RocketTimeline->PlayFromStart();
+	RocketTimeline->PlayFromStart();
 }
 
 void ARocketEnemyTurret::GunShakingTick_Implementation(float value)
@@ -90,6 +90,10 @@ void ARocketEnemyTurret::Fire()
 {
 	Super::Fire();
 	
+	FActorSpawnParameters SpawnParams;
+	//SpawnParams.
+	
+	//spawn projectile at point
 	if (bPoint)
 	{
 		bPoint = false;
@@ -97,11 +101,11 @@ void ARocketEnemyTurret::Fire()
 		FVector LookTarget = 
 			FVector(TankREF->GetActorLocation().X, TankREF->GetActorLocation().Y, TankREF->GetActorLocation().Z - 20);
 		//Arrow1 returning nullptr
-		FRotator Rot = FRotator(UKismetMathLibrary::FindLookAtRotation(Arrow1->GetComponentLocation(), LookTarget).Pitch, 
-			Arrow1->GetComponentRotation().Yaw, Arrow1->GetComponentRotation().Roll);
-		ARocketShot* Projectile = GetWorld()->SpawnActor<ARocketShot>(ARocketShot::StaticClass(), Arrow1->GetComponentLocation(), Rot);
+		FRotator Rot = FRotator(UKismetMathLibrary::FindLookAtRotation(Arrow2->GetComponentLocation(), LookTarget).Pitch, 
+			Arrow2->GetComponentRotation().Yaw, Arrow2->GetComponentRotation().Roll);
+		ARocketShot* Projectile = GetWorld()->SpawnActor<ARocketShot>(RocketProjectile, Arrow2->GetComponentLocation(), Rot);
 		if (Projectile)
-			Projectile->SetActorScale3D(BoxComponent->GetComponentLocation());
+			Projectile->SetActorScale3D(BoxComponent->GetComponentScale());
 	}
 	else
 	{
@@ -109,12 +113,11 @@ void ARocketEnemyTurret::Fire()
 		
 		FVector LookTarget = 
 			FVector(TankREF->GetActorLocation().X, TankREF->GetActorLocation().Y, TankREF->GetActorLocation().Z - 20);
-		FRotator Rot = FRotator(UKismetMathLibrary::FindLookAtRotation(Arrow2->GetComponentLocation(), LookTarget).Pitch, 
-			Arrow2->GetComponentRotation().Yaw, Arrow2->GetComponentRotation().Roll);
-		//not working
-		ARocketShot* Projectile = GetWorld()->SpawnActor<ARocketShot>(ARocketShot::StaticClass(), Arrow2->GetComponentLocation(), Rot);
+		FRotator Rot = FRotator(UKismetMathLibrary::FindLookAtRotation(Arrow1->GetComponentLocation(), LookTarget).Pitch, 
+			Arrow1->GetComponentRotation().Yaw, Arrow1->GetComponentRotation().Roll);
+		ARocketShot* Projectile = GetWorld()->SpawnActor<ARocketShot>(RocketProjectile, Arrow1->GetComponentLocation(), Rot);
 		if (Projectile)
-			Projectile->SetActorScale3D(BoxComponent->GetComponentLocation());
+			Projectile->SetActorScale3D(BoxComponent->GetComponentScale());
 	}
 	
 	GunShake();

@@ -15,7 +15,7 @@ ARocketShot::ARocketShot()
 {
 	Sphere->SetSphereRadius(2.0f);
 	
-	RocketBase = CreateDefaultSubobject<UCascadeParticleSystemComponent>("RocketBase");
+	RocketBase = CreateDefaultSubobject<UParticleSystemComponent>("RocketBase");
 	RocketBase->SetupAttachment(Sphere);
 	RocketBase->SetComponentTickEnabled(false);
 	
