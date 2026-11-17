@@ -85,6 +85,5 @@ void ALightningEnemyTurret::Fire()
 	GunShakeTimeline->PlayFromStart();
 	//Turret Movement
 	LightningTimeline->PlayFromStart();
-
 }
 
