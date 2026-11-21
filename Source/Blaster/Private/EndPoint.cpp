@@ -36,7 +36,7 @@ void AEndPoint::BeginPlay()
 	if (bAutoActivate)
 	{
 		Sphere->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-		OnEndActivated.Broadcast();
+		OnEndActivated.ExecuteIfBound();
 	}
 	else
 	{
@@ -49,7 +49,7 @@ void AEndPoint::OnBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* Othe
 {	
 	//broadcast if player
 	if (UKismetSystemLibrary::DoesImplementInterface(OtherActor, UInputable::StaticClass()))
- 		OnEndReached.Broadcast();
+ 		OnEndReached.ExecuteIfBound();
 }
 
 void AEndPoint::IInteract_Implementation(APawn* InteractorPawn, bool bIsPressed)
@@ -62,6 +62,6 @@ void AEndPoint::IInteract_Implementation(APawn* InteractorPawn, bool bIsPressed)
 	Sphere->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	
 	//broadcast
-	OnEndActivated.Broadcast();
+	OnEndActivated.ExecuteIfBound();
 }
 

@@ -10,10 +10,10 @@ class UTargetComponent;
 struct FEncounter;
 class ATriggerBox;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEncounterStartedSignature, int, TotalTargets);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTargetCountUpdatedSignature, int, TargetCount);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FEncounterEndedSignature);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FEncountersCompletedSignature);
+DECLARE_DELEGATE_OneParam(FEncounterStartedSignature, int TotalTargets);
+DECLARE_DELEGATE_OneParam(FTargetCountUpdatedSignature, int TargetCount);
+DECLARE_DELEGATE(FEncounterEndedSignature);
+DECLARE_DELEGATE(FEncountersCompletedSignature);
 
 UCLASS()
 class BLASTER_API UEncounterManagerSubsystem : public UWorldSubsystem
@@ -38,16 +38,9 @@ public:
 	void OnTargetDestroyed();
 	
 	//public delegates
-	UPROPERTY(BlueprintAssignable)
 	FEncounterStartedSignature OnEncounterStarted;
-	
-	UPROPERTY(BlueprintAssignable)
 	FTargetCountUpdatedSignature OnTargetCountUpdated;
-	
-	UPROPERTY(BlueprintAssignable)
 	FEncounterEndedSignature OnEncounterEnded;
-	
-	UPROPERTY(BlueprintAssignable)
 	FEncountersCompletedSignature OnEncountersCompleted;
 	
 	//private functions

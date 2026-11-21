@@ -19,7 +19,7 @@ void UTimerGameRule::InitRule_Implementation(int ID)
 	//start timers
 	GetWorld()->GetTimerManager().SetTimer(TimerEndedTimerHandle, this, &UTimerGameRule::TimerEnded, TimerLength);
 	GetWorld()->GetTimerManager().SetTimer(TimerCheckTimerHandle, this, &UTimerGameRule::TimerCheck, 1, true);
-	OnTimerStarted.Broadcast();
+	OnTimerStarted.ExecuteIfBound();
 }
 
 void UTimerGameRule::TimerCheck_Implementation()
@@ -27,14 +27,14 @@ void UTimerGameRule::TimerCheck_Implementation()
 	//tick down every second
 	float TimeRemaining = UKismetSystemLibrary::K2_GetTimerRemainingTimeHandle(this, TimerEndedTimerHandle);
 	if (TimeRemaining > 0)
-		OnTimerTicked.Broadcast(TimeRemaining);
+		OnTimerTicked.ExecuteIfBound(TimeRemaining);
 }
 
 void UTimerGameRule::TimerEnded_Implementation()
 {
 	//end timer and call complete rule
 	UKismetSystemLibrary::K2_ClearAndInvalidateTimerHandle(this, TimerCheckTimerHandle);
-	OnTimerCompleted.Broadcast();
+	OnTimerCompleted.ExecuteIfBound();
 	CompleteRule();
 }
 

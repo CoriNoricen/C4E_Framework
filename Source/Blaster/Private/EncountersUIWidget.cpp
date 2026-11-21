@@ -15,9 +15,9 @@ void UEncountersUIWidget::NativeConstruct()
 	if (UWorld* World = GetWorld())
 	{
 		UEncounterManagerSubsystem* SubSystem = World->GetSubsystem<UEncounterManagerSubsystem>();
-		SubSystem->OnEncounterStarted.AddUniqueDynamic(this, &UEncountersUIWidget::OnEncounterStarted);
-		SubSystem->OnEncounterEnded.AddUniqueDynamic(this, &UEncountersUIWidget::OnEncounterEnded);
-		SubSystem->OnTargetCountUpdated.AddUniqueDynamic(this, &UEncountersUIWidget::OnTargetCountUpdated);
+		SubSystem->OnEncounterStarted.BindUObject(this, &UEncountersUIWidget::OnEncounterStarted);
+		SubSystem->OnEncounterEnded.BindUObject(this, &UEncountersUIWidget::OnEncounterEnded);
+		SubSystem->OnTargetCountUpdated.BindUObject(this, &UEncountersUIWidget::OnTargetCountUpdated);
 	}
 }
 

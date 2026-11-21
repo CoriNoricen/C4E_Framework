@@ -20,7 +20,7 @@ void UEncounterGameRule::InitRule_Implementation(int ID)
 	if (UWorld* World = GetWorld())
 	{
 		UEncounterManagerSubsystem* SubSystem = World->GetSubsystem<UEncounterManagerSubsystem>();
-		SubSystem->OnEncountersCompleted.AddUniqueDynamic(this, &UEncounterGameRule::CompleteRule);
+		SubSystem->OnEncountersCompleted.BindUObject(this, &UEncounterGameRule::CompleteRule);
 	}
 }
 

@@ -133,13 +133,13 @@ void UEncounterManagerSubsystem::ActivateEncounter(int EncounterID)
 	TObjectPtr<FEncounter> Encounter = MapEncounters[TargetEncounter];
 	for (TObjectPtr<UTargetComponent> TargetComponent : Encounter->EncounterTargetComponents)
 	{
-		TargetComponent->OnTargetDestroyed.AddUniqueDynamic(this, &UEncounterManagerSubsystem::OnTargetDestroyed);
+		TargetComponent->OnTargetDestroyed.BindUObject(this, &UEncounterManagerSubsystem::OnTargetDestroyed);
 		CurrentTargetCount++;
 		TargetComponent->ActivateTarget();
 	}
 	
 	//broadcast encounter started
-	OnEncounterStarted.Broadcast(CurrentTargetCount);
+	OnEncounterStarted.ExecuteIfBound(CurrentTargetCount);
 	
 	//start interactors activated
 	for (TObjectPtr<AActor> Actor : Encounter->StartInteractors)
@@ -153,7 +153,7 @@ void UEncounterManagerSubsystem::EncounterCompleted()
 	CompletedEncounters.Add(TargetEncounter);
 	
 	//broadcast that encounter has ended
-	OnEncounterEnded.Broadcast();
+	OnEncounterEnded.ExecuteIfBound();
 	
 	//trigger end interactions
 	TObjectPtr<FEncounter> Encounter = MapEncounters[TargetEncounter];
@@ -162,7 +162,7 @@ void UEncounterManagerSubsystem::EncounterCompleted()
 	
 	//check if all have been completed
 	if (MapEncounters.Num() == CompletedEncounters.Num())
-		OnEncountersCompleted.Broadcast();
+		OnEncountersCompleted.ExecuteIfBound();
 }
 
 void UEncounterManagerSubsystem::EnableTarget(TObjectPtr<AActor> TargetActor)
@@ -184,5 +184,5 @@ void UEncounterManagerSubsystem::OnTargetDestroyed()
 	if (CurrentTargetCount <= 0)
 		EncounterCompleted();
 	else
-		OnTargetCountUpdated.Broadcast(CurrentTargetCount);
+		OnTargetCountUpdated.ExecuteIfBound(CurrentTargetCount);
 }

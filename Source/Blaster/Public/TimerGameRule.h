@@ -6,9 +6,9 @@
 #include "BaseGameRule.h"
 #include "TimerGameRule.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTimerStartedSignature);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTimerTickedSignature, float, TimerRemaining);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTimerCompletedSignature);
+DECLARE_DELEGATE(FTimerStartedSignature);
+DECLARE_DELEGATE_OneParam(FTimerTickedSignature, float TimerRemaining);
+DECLARE_DELEGATE(FTimerCompletedSignature);
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class BLASTER_API UTimerGameRule : public UBaseGameRule

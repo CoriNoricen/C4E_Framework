@@ -38,7 +38,7 @@ void UEndReachedUIWidget::NativeConstruct()
 	else
 	{
 		SetVisibility(ESlateVisibility::Collapsed);
-		EndPoint->OnEndActivated.AddUniqueDynamic(this, &UEndReachedUIWidget::OnEndActivated);
+		EndPoint->OnEndActivated.BindUObject(this, &UEndReachedUIWidget::OnEndActivated);
 	}
 }
 

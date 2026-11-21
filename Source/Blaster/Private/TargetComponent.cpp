@@ -22,6 +22,6 @@ void UTargetComponent::BeginPlay()
 void UTargetComponent::OnOwnerDestroyed(AActor* DestroyedActor)
 {
 	//call event
-	OnTargetDestroyed.Broadcast();
+	OnTargetDestroyed.ExecuteIfBound();
 }
 

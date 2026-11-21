@@ -21,9 +21,9 @@ void UTimerUIWidget::NativeConstruct()
 	
 	//bind to timer game rule
 	TimerRule = TimerGameRule;
-	TimerRule->OnTimerStarted.AddUniqueDynamic(this, &UTimerUIWidget::OnTimerStarted);
-	TimerRule->OnTimerTicked.AddUniqueDynamic(this, &UTimerUIWidget::OnTimerTicked);
-	TimerRule->OnTimerCompleted.AddUniqueDynamic(this, &UTimerUIWidget::OnTimerEnded);
+	TimerRule->OnTimerStarted.BindUObject(this, &UTimerUIWidget::OnTimerStarted);
+	TimerRule->OnTimerTicked.BindUObject(this, &UTimerUIWidget::OnTimerTicked);
+	TimerRule->OnTimerCompleted.BindUObject(this, &UTimerUIWidget::OnTimerEnded);
 	
 	//set visibility and start timer
 	SetVisibility(ESlateVisibility::HitTestInvisible);

@@ -9,8 +9,8 @@
 
 class USphereComponent;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEndReachedSignature);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEndActivatedSignature);
+DECLARE_DELEGATE(FOnEndReachedSignature);
+DECLARE_DELEGATE(FOnEndActivatedSignature);
 
 UCLASS(Abstract)
 class BLASTER_API AEndPoint : public AActor, public IInteractable
@@ -38,10 +38,7 @@ public:
 	bool bAutoActivate = true;
 	
 	//delegates
-	UPROPERTY(BlueprintAssignable)
 	FOnEndReachedSignature OnEndReached;
-	
-	UPROPERTY(BlueprintAssignable)
 	FOnEndActivatedSignature OnEndActivated;
 	
 	//public functions

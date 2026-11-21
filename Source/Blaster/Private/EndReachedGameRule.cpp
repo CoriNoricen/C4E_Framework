@@ -21,7 +21,7 @@ void UEndReachedGameRule::InitRule_Implementation(int ID)
 	
 	if (EndPoint)
 	{
-		EndPoint->OnEndReached.AddUniqueDynamic(this, &UEndReachedGameRule::OnEndReached);
+		EndPoint->OnEndReached.BindUObject(this, &UEndReachedGameRule::OnEndReached);
 	}
 }
 

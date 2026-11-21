@@ -6,7 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "TargetComponent.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTargetDestroyedSignature);
+DECLARE_DELEGATE(FTargetDestroyedSignature);
 
 UCLASS(Blueprintable, ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class BLASTER_API UTargetComponent : public UActorComponent
@@ -23,7 +23,6 @@ protected:
 	
 	//public variables
 public:
-	UPROPERTY(BlueprintCallable, BlueprintAssignable)
 	FTargetDestroyedSignature OnTargetDestroyed;
 	
 	//public functions
