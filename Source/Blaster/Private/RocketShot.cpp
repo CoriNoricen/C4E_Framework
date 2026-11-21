@@ -21,7 +21,6 @@ ARocketShot::ARocketShot()
 	
 	ProjectileMovement->InitialSpeed = 350;
 	ProjectileMovement->MaxSpeed = 350;
-	
 }
 
 void ARocketShot::SphereBeginOverlap_Implementation(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,

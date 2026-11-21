@@ -6,6 +6,7 @@
 #include "BaseGameRule.h"
 #include "Kismet/GameplayStatics.h"
 #include "EndPoint.h"
+#include "EndReachedGameRule.h"
 #include "Components/TextBlock.h"
 #include "GameFramework/GameModeBase.h"
 
@@ -24,7 +25,7 @@ void UEndReachedUIWidget::NativeConstruct()
 	}
 	
 	//CHANGE TO END REACHED RULE ONCE CONVERTED --------------------------------------------------------------------------------------------------
-	if (!UGameplayStatics::GetGameMode(this)->GetComponentByClass(UBaseGameRule::StaticClass()))
+	if (!UGameplayStatics::GetGameMode(this)->GetComponentByClass(UEndReachedGameRule::StaticClass()))
 	{
 		RemoveFromParent();
 		return;

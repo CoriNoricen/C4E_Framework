@@ -43,6 +43,7 @@ public:
 	float WaitToStopDamage = 0.2f;
 	
 	//private variables
+private:
 	TObjectPtr<AActor> DamagedActor;
 	
 	FTimerHandle TakeDamageTimerHandle;

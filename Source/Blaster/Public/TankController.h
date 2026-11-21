@@ -33,16 +33,16 @@ public:
 	//private variables
 private:
 	TObjectPtr<UMainUIWidget> MainUIRef;
+	ATank* TankREF;	
 	
+	//private functions
 	void OnForward(const FInputActionInstance& Instance);
 	void OnTurn(const FInputActionInstance& Instance);
 	void OnFire(const FInputActionInstance& Instance);
 	void OnJump(const FInputActionInstance& Instance);
 	void OnVacuum(const FInputActionInstance& Instance);
 	
-	ATank* TankREF;
-	
-	//protected variables
+	//protected functions
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
 	virtual void SetupInputComponent() override;
